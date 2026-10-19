@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>挪车牌设计器｜在线免费制作临时停车挪车牌（PNG/SVG）</title>
+<meta name="description" content="免费在线挪车牌设计器：填写文案和电话，选配色、字体和二维码，实时预览并导出 PNG / SVG，可用于制作亚克力、铝板临时停车挪车牌。在浏览器本地完成，不上传号码。">
+<meta name="keywords" content="挪车牌,临时停车牌,挪车码,挪车电话牌,标牌设计,二维码挪车">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://call.wxhboy.cn/design.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="挪车牌设计器">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://call.wxhboy.cn/design.html">
+<meta property="og:title" content="挪车牌设计器｜在线免费制作临时停车挪车牌">
+<meta property="og:description" content="填文案和电话，选配色、字体和二维码，实时预览并导出 PNG / SVG。本地完成，不上传号码。">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"挪车牌设计器","url":"https://call.wxhboy.cn/design.html","inLanguage":"zh-CN","applicationCategory":"DesignApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线设计并导出临时停车挪车牌，支持 PNG 和 SVG，在浏览器本地完成。","featureList":["28 种配色风格","17 种标题字体和 24 种号码字体","自动生成 tel、网页中转、vCard 二维码","导出 PNG（约 300dpi）和 SVG","撤销 / 重做和 JSON 设计存档"]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"挪车牌设计器是什么？","acceptedAnswer":{"@type":"Answer","text":"免费的在线工具：填写文案和电话，选择配色风格与字体，实时预览，并导出 PNG（约 300dpi）或 SVG，用于制作亚克力、铝板等挪车牌。"}},
+{"@type":"Question","name":"二维码扫了能直接拨号吗？","acceptedAnswer":{"@type":"Answer","text":"系统相机扫「tel 拨号」二维码可直接拨号；微信「扫一扫」会拦截 tel:，只显示号码。想让微信也能拨号，请选「网页中转」类型，二维码会指向中转页 index.html，再由页面拨号。"}},
+{"@type":"Question","name":"我的电话号码会被上传吗？","acceptedAnswer":{"@type":"Answer","text":"不会。设计在浏览器本地完成，号码和文案不会上传，只有字体文件会从 CDN 下载。"}},
+{"@type":"Question","name":"能让 AI 帮我生成设计吗？","acceptedAnswer":{"@type":"Answer","text":"能。点「复制 AI 提示词」设为 AI 的系统提示，描述想要的牌子，再把 AI 返回的 JSON 用「粘贴 JSON 导入」导入。设计存档的格式见 design.schema.json。"}}
+]}
+]}
+</script>
+<style>
+*{box-sizing:border-box}
+input,select,textarea,button{font-family:inherit}
+body{margin:0;padding:20px;background:#eef0f3;color:#1f2430;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:#fff;border-radius:10px;box-shadow:0 2px 10px #0001;padding:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;align-items:start}
+.sec{margin-bottom:16px;padding-bottom:6px}
+.preview{order:-1}
+@media (min-width:1100px){
+  .wrap{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .preview{order:0;position:sticky;top:20px}
+}
+@media (min-width:1600px){
+  .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+h1,h2{margin:0 0 12px;font-size:18px}
+h4{margin:0 0 8px;font-size:14px;color:#111}
+.row{display:flex;gap:8px}
+.item{flex:1;margin-bottom:10px}
+label{display:block;margin-bottom:4px;font-size:12px;color:#555}
+input[type=text],input[type=number],select{width:100%;padding:6px 8px;border:1px solid #cfd4dc;border-radius:6px;font-size:14px}
+label.chk{display:flex;gap:6px;align-items:center;color:#222;font-size:13px;margin:6px 0}
+button{padding:7px 12px;border:1px solid #9aa3b2;border-radius:6px;background:#fff;cursor:pointer;font-size:13px}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tpl{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none;font-size:11px;text-align:center}
+.tpl i{position:relative;display:block;height:46px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px #0002}
+.tpl i b{position:absolute;left:0;right:0;top:0;height:14px}
+.tpl i u{position:absolute;left:12%;right:12%;top:22px;height:12px;border-radius:3px;text-decoration:none}
+.tpl i s{position:absolute;left:0;right:0;bottom:0;height:5px}
+.tpl span{display:block;padding:3px 0;color:#333}
+.tpl.active,.fcard.active{border-color:#1d4ed8}
+.fonts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.fcard{padding:6px 2px;border:2px solid #e2e5ea;border-radius:8px;background:#fafbfc;text-align:center}
+.fcard b{display:block;font-size:20px;line-height:1.3;color:#111}
+.fcard span{display:block;font-size:11px;color:#666;margin-top:2px}
+details{margin:8px 0}
+summary{cursor:pointer;font-size:12px;color:#1d4ed8;padding:2px 0;user-select:none}
+details[open]>summary{margin-bottom:6px}
+#fontStatus{font-size:11px;color:#b45309;font-weight:400;margin-left:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{padding:3px 8px;font-size:12px;border-radius:12px}
+.syms{display:flex;flex-wrap:wrap;gap:4px}
+.syms button{min-width:32px;padding:3px 6px;font-size:16px;line-height:1.3}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btnlink{display:inline-block;margin-top:6px;padding:7px 12px;border:1px solid #9aa3b2;border-radius:6px;background:#fff;color:#222;font-size:13px;text-decoration:none}
+[hidden]{display:none!important}
+.clr-wrap{position:relative;display:block}
+.clr-wrap>input[type=text],.clr-wrap>textarea{padding-right:26px}
+.clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:16px;height:16px;padding:0;border:0;border-radius:50%;background:#c4cad4;color:#fff;font-size:11px;line-height:16px;cursor:pointer}
+.clr:hover{background:#8f98a8}
+.clr-wrap.ta>.clr{top:8px;transform:none}
+.opt{font-style:normal;font-size:11px;color:#9aa3b2;margin-left:4px}
+.tip{font-size:12px;color:#666;line-height:1.6}
+.tip.warn{margin-top:8px;padding:6px 8px;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px}
+.stage{background:radial-gradient(circle at 30% 20%,#3b4558,#1a202c);border-radius:10px;padding:5%;display:flex;justify-content:center}
+.stage svg{width:100%;height:auto;max-height:calc(100vh - 150px);filter:drop-shadow(0 8px 14px #0008)}
+.meta{margin-top:10px;font-size:12px;color:#666;line-height:1.7}
+.qrbox{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 10px;border:1px solid #dfe3ea;border-radius:8px;background:#f8fafc;font-size:12px;color:#334155}
+.qrbox b{flex:none;font-weight:400;color:#64748b}
+.qrbox code{flex:1;min-width:0;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#111;word-break:break-all;white-space:pre-wrap}
+.qrbox button{flex:none;align-self:flex-start}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:5;margin:-4px 0 8px;padding:4px 0 8px;background:#fff;border-bottom:1px solid #eef0f3}
+.bar h1{margin:0}
+.bar-right{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+.exp button{padding:8px 16px;border-color:#1d4ed8;background:#1d4ed8;color:#fff;font-size:14px;font-weight:700}
+.exp button:last-child{background:#1d4ed8;color:#fff;font-size:14px}
+.exp button+button{border-left-color:#7aa2ff}
+.exp button:hover{background:#1e40af}
+.ur{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ur button{padding:8px 16px;border-color:#1d4ed8;background:#eff4ff;color:#1d4ed8;font-size:14px;font-weight:700}
+.ur button:hover:not(:disabled){background:#1d4ed8;color:#fff}
+.ur button:disabled{opacity:.4;cursor:default}
+.ur small{margin-right:8px;font-size:11px;color:#8b93a1}
+button.sm{padding:3px 9px;border-color:#cfd4dc;border-radius:12px;color:#555;font-size:12px}
+.bgroup{display:inline-flex}
+.bgroup button{border-radius:0}
+.bgroup button:first-child{border-radius:6px 0 0 6px}
+.bgroup button:last-child{margin-left:-1px;border-radius:0 6px 6px 0;background:#f4f5f7;color:#555;font-size:12px}
+#jsonBox{margin-top:10px}
+#jsonBox textarea{width:100%;padding:6px 8px;border:1px solid #cfd4dc;border-radius:6px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#jsonErr{margin-left:4px;font-size:12px;color:#b91c1c}
+.faq{margin-top:20px;font-size:13px;color:#555}
+.faq h2{font-size:15px;margin-bottom:8px}
+.faq details{margin:6px 0}
+.faq summary{font-size:13px;color:#1f2430}
+.faq p{margin:4px 0 8px;line-height:1.7}
+.disc{margin-top:20px;padding:12px 16px;border:1px solid #e6e8ec;border-radius:10px;background:#fafbfc;font-size:12px;line-height:1.8;color:#5b6472}
+.disc h2{margin:0 0 6px;font-size:14px;color:#1f2430}
+.disc p{margin:4px 0}
+.disc strong{color:#1f2430;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel config">
+    <div class="bar">
+      <h1>挪车牌设计器</h1>
+      <div class="bar-right">
+        <label class="chk" style="margin:0" title="设计只保存在本浏览器，刷新或下次打开自动恢复，不会上传。关闭后清除已保存的设计。"><input type="checkbox" id="draftOn" checked> 在本机记住设计</label>
+        <div class="ur">
+          <button id="undo" type="button" disabled>↶ 撤销</button><small id="undoKey"></small>
+          <button id="redo" type="button" disabled>↷ 重做</button><small id="redoKey"></small>
+        </div>
+        <span class="bgroup exp"><button id="dlPng" type="button">导出 PNG</button><button id="dlSvg" type="button">导出 SVG</button></span>
+      </div>
+    </div>
+
+    <div class="cols">
+    <div class="col">
+    <section class="sec">
+    <h4>风格</h4>
+    <div class="tpls" id="tpls"></div>
+    <details><summary>更多风格</summary><div class="tpls" id="tplsMore"></div></details>
+
+    </section><section class="sec">
+    <h4>尺寸</h4>
+    <div class="row">
+      <div class="item"><label>预设</label>
+        <select id="preset">
+          <option value="200x100">200×100</option>
+          <option value="180x90">180×90</option>
+          <option value="150x100">150×100</option>
+          <option value="120x80">120×80</option>
+          <option value="297x210">A4 297×210</option>
+          <option value="custom">自定义</option>
+        </select>
+      </div>
+      <div class="item" style="flex:0 0 90px"><label>&nbsp;</label><button id="rotate" style="width:100%;padding:6px">旋转 ⟳</button></div>
+    </div>
+    <div class="row">
+      <div class="item"><label>宽 mm</label><input id="w" type="number" value="200"></div>
+      <div class="item"><label>高 mm</label><input id="h" type="number" value="100"></div>
+      <div class="item"><label>圆角 mm</label><input id="r" type="number" value="6" min="0"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="holes"> 四角挂孔 / 吸盘孔</label>
+
+    </section><section class="sec">
+    <h4>文案</h4>
+    <div class="chips" id="chips"></div>
+    <details><summary>特殊符号（点击插入到当前输入框）</summary><div class="syms" id="syms"></div></details>
+    <div class="item"><label>标题 <i class="opt">可选</i></label><input id="title" type="text" value="临时停车•请多关照"></div>
+    <div class="item"><label>副标题 <i class="opt">可选</i></label><input id="sub" type="text" value="需要挪车，请拨打电话"></div>
+    <label>电话（至少填 1 个，最多 3 个） <i class="opt">名称、电话 2/3 可选</i></label>
+    <div class="row"><div class="item" style="flex:0 0 76px"><input id="l1" type="text" list="labels" placeholder="名称" value="车主"></div><div class="item"><input id="p1" type="text" placeholder="电话（必填）" value="138 0000 0000"></div></div>
+    <div class="row"><div class="item" style="flex:0 0 76px"><input id="l2" type="text" list="labels" placeholder="名称" value="备用"></div><div class="item"><input id="p2" type="text" placeholder="电话（可选）" value="139 0000 0000"></div></div>
+    <div class="row"><div class="item" style="flex:0 0 76px"><input id="l3" type="text" list="labels" placeholder="名称" value="家属"></div><div class="item"><input id="p3" type="text" placeholder="电话（可选）" value=""></div></div>
+    <datalist id="labels"><option value="优先"><option value="备用"><option value="车主"><option value="家属"><option value="夜间"><option value="公司"><option value="紧急"></datalist>
+    <div class="item"><label>底部提示 <i class="opt">可选</i></label><input id="tip" type="text" maxlength="16" value="接到电话立即挪车"><div class="chips" id="tipChips" style="margin:6px 0 0"></div></div>
+    <div class="item"><label>文字对齐</label>
+      <select id="align">
+        <option value="center">居中</option>
+        <option value="left">左对齐</option>
+      </select>
+    </div>
+
+    </section>
+    </div>
+    <div class="col">
+    <section class="sec">
+    <h4>字体（在线加载）<span id="fontStatus"></span></h4>
+    <label id="titleFontSum">标题字体</label>
+    <div class="fonts" id="fonts"></div>
+    <details id="moreFonts"><summary>更多字体</summary>
+      <div class="fonts" id="fontsMore"></div>
+      <label>使用其它 Google Fonts 字体 <i class="opt">可选</i>（填字体名，需支持中文）</label>
+      <div class="row">
+        <input id="customFont" type="text" data-native-undo placeholder="如 LXGW WenKai TC">
+        <button id="customBtn" style="flex:0 0 auto">使用</button>
+      </div>
+    </details>
+    <label id="numFontSum">号码字体</label>
+    <input type="hidden" id="numFont" value="follow"><div class="fonts" id="numFonts"></div>
+    <details id="moreNumFonts"><summary>更多号码字体</summary>
+      <div class="fonts" id="numFontsMore"></div>
+    </details>
+    <div class="tip warn">版权提示：商用或印刷前，请确认所用字体的授权许可。</div>
+
+    </section><section class="sec">
+    <h4>二维码</h4>
+    <label class="chk"><input type="checkbox" id="qrOn" checked> 显示二维码</label>
+    <div class="item"><label>来源</label>
+      <select id="qrMode">
+        <option value="auto">自动生成（随风格配色）</option>
+        <option value="image">使用图片（微信 / 挪车码等）</option>
+      </select>
+    </div>
+    <div id="qrAutoBox">
+      <div class="item"><label>二维码类型</label>
+        <select id="qrType">
+          <option value="tel">tel 拨号（相机扫码直接拨号，推荐）</option>
+          <option value="link">网页中转（微信扫码也能拨号，需自备网页）</option>
+          <option value="vcard">vCard 名片（仅系统相机支持，含全部号码）</option>
+          <option value="text">纯文本号码（扫出号码后手动复制）</option>
+          <option value="custom">自定义内容 / 链接</option>
+        </select>
+      </div>
+      <div class="item"><label>纠错等级</label>
+        <select id="qrEc">
+          <option value="H">H 高（贴玻璃、容易反光，推荐）</option>
+          <option value="M">M 中（二维码更稀疏）</option>
+        </select>
+        <div class="tip" style="margin-top:4px">H 级的方块更密，二维码太小或内容太长时会自动降为 M。</div>
+      </div>
+      <div class="item" id="qrCustomBox"><label id="qrCustomLabel">自定义内容</label><input id="qrText" type="text" placeholder="https://...">
+        <a id="dlRelay" class="btnlink" href="index.html" download="index.html">下载中转页 index.html</a>
+      </div>
+      <div class="tip" id="qrTypeTip" style="margin-bottom:10px"></div>
+    </div>
+    <div class="item"><label>二维码下方说明（可多行） <i class="opt">可选</i></label><textarea id="qrLabel" rows="2" style="width:100%;padding:6px 8px;border:1px solid #cfd4dc;border-radius:6px;font-size:14px">扫一扫•联系车主</textarea><div class="chips" id="qrLabelChips" style="margin:6px 0 0"></div></div>
+    <div class="row" id="qrImgBox" style="align-items:center">
+      <input id="qrFile" type="file" accept="image/*" style="font-size:12px;flex:1">
+      <button id="qrClear">清除</button>
+    </div>
+
+    </section><section class="sec">
+    <h4>设计存档（JSON）</h4>
+    <div class="btns" style="margin-top:0">
+      <span class="bgroup"><button id="saveJson">导出设计</button><button id="copyJson" title="把设计复制成 JSON，可直接粘贴给别人">复制 JSON</button></span>
+      <span class="bgroup"><button id="loadJson">导入设计</button><button id="pasteJson" title="不选文件，直接粘贴 JSON 内容导入">粘贴 JSON 导入</button></span>
+      <input id="jsonFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div id="jsonBox" hidden>
+      <textarea id="jsonText" rows="6" data-native-undo spellcheck="false" placeholder="在这里粘贴 JSON"></textarea>
+      <div class="btns" style="margin-top:6px">
+        <button id="jsonApply" class="primary">导入</button>
+        <button id="jsonCancel">取消</button>
+        <span id="jsonErr"></span>
+      </div>
+    </div>
+    <h4 style="margin-top:16px">让 AI 帮你设计？</h4>
+    <div class="tip">不想手动调：把下面的提示词复制给 AI（ChatGPT、Claude、豆包等）作为系统提示，再用一句话描述想要的牌子。AI 会返回一段 JSON，用上面的「粘贴 JSON 导入」导入即可。</div>
+    <div class="btns" style="margin-top:6px">
+      <button id="copyPrompt" class="sm" title="提示词里只带 schema 地址，不带 schema 内容">复制 AI 提示词</button>
+      <a class="btnlink" style="margin:0;padding:3px 9px;border-radius:12px;font-size:12px;color:#555" href="design.schema.json" target="_blank" rel="noopener">查看 Schema</a>
+    </div>
+    </section>
+    </div>
+    </div>
+  </div>
+
+  <div class="panel preview">
+    <div class="stage" id="stage"></div>
+    <div class="meta" id="meta"></div>
+    <div class="qrbox" id="qrBox" hidden><b>二维码内容</b><code id="qrOut"></code><button type="button" class="sm" id="qrCopy" title="复制二维码内容">复制</button></div>
+  </div>
+</div>
+
+<section class="panel faq">
+  <h2>常见问题</h2>
+  <details><summary>挪车牌设计器是什么？</summary><p>免费的在线工具：填写文案和电话，选择配色风格与字体，实时预览，并导出 PNG（约 300dpi）或 SVG，用于制作亚克力、铝板等挪车牌。</p></details>
+  <details><summary>二维码扫了能直接拨号吗？</summary><p>系统相机扫「tel 拨号」二维码可直接拨号；微信「扫一扫」会拦截 tel:，只显示号码。想让微信也能拨号，请选「网页中转」类型，二维码会指向中转页 index.html，再由页面拨号。</p></details>
+  <details><summary>我的电话号码会被上传吗？</summary><p>不会。设计在浏览器本地完成，号码和文案不会上传，只有字体文件会从 CDN 下载。</p></details>
+  <details><summary>能让 AI 帮我生成设计吗？</summary><p>能。点「复制 AI 提示词」设为 AI 的系统提示，描述想要的牌子，再把 AI 返回的 JSON 用「粘贴 JSON 导入」导入。设计存档的格式见 design.schema.json。</p></details>
+</section>
+
+<section class="panel disc">
+  <h2>免责声明</h2>
+  <p><strong>本项目为个人自用工具</strong>，不是商业产品或服务，也不面向定制商家、印刷商家提供商用支持、授权或质量保证。</p>
+  <p>字体、配色、图标等素材的权利归各自权利人所有，本页仅从 CDN 引用在线字体。用于印刷、销售、赠送等公开或商业场景前，请<strong>自行核查</strong>并取得所需授权，相关责任由使用者自行承担。</p>
+  <p>导出的设计中，文案与号码均由使用者自行填写，作者不对因使用本工具产生的任何纠纷或损失承担责任。</p>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n = v => +v.toFixed(2);
+const mctx = document.createElement('canvas').getContext('2d');
+
+const SYS = "'PingFang SC','Microsoft YaHei'";
+// fs: fontsource 包名；w: 标题字重；wts: 需要加载的字重
+const FONT_LIST = [
+  {key:'sans',     name:'思源黑体',     fam:'Noto Sans SC',           fs:'noto-sans-sc',          wts:[700, 900], w:900, tail:'sans-serif'},
+  {key:'serif',    name:'思源宋体',     fam:'Noto Serif SC',          fs:'noto-serif-sc',         wts:[700, 900], w:900, tail:'serif'},
+  {key:'huangyou', name:'站酷庆科黄油', fam:'ZCOOL QingKe HuangYou',  fs:'zcool-qingke-huangyou', wts:[400], w:400, tail:'sans-serif'},
+  {key:'kuaile',   name:'站酷快乐体',   fam:'ZCOOL KuaiLe',           fs:'zcool-kuaile',          wts:[400], w:400, tail:'sans-serif'},
+  {key:'mashan',   name:'马善政楷书',   fam:'Ma Shan Zheng',          fs:'ma-shan-zheng',         wts:[400], w:400, tail:'serif'},
+  {key:'sys',      name:'系统黑体',     fam:'',                       fs:'',                      wts:[400], w:900, tail:'sans-serif'},
+  {key:'xiaowei',  name:'站酷小薇体',   fam:'ZCOOL XiaoWei',          fs:'zcool-xiaowei',         wts:[400], w:400, tail:'serif'},
+  {key:'zhimang',  name:'志莽行书',     fam:'Zhi Mang Xing',          fs:'zhi-mang-xing',         wts:[400], w:400, tail:'serif'},
+  {key:'liujian',  name:'柳建毛草',     fam:'Liu Jian Mao Cao',       fs:'liu-jian-mao-cao',      wts:[400], w:400, tail:'serif'},
+  {key:'longcang', name:'龙藏体',       fam:'Long Cang',              fs:'long-cang',             wts:[400], w:400, tail:'serif'},
+  {key:'wenkai',   name:'霞鹜文楷',     fam:'LXGW WenKai TC',         fs:'lxgw-wenkai-tc',        wts:[700], w:700, tail:'serif'},
+  {key:'marker',   name:'霞鹜漫黑',     fam:'LXGW Marker Gothic',     fs:'lxgw-marker-gothic',    wts:[400], w:400, tail:'sans-serif'},
+  {key:'goround',  name:'寒蝉圆体',     fam:'Chiron GoRound TC',      fs:'chiron-goround-tc',     wts:[800], w:800, tail:'sans-serif'},
+  {key:'chiron',   name:'寒蝉正黑',     fam:'Chiron Hei HK',          fs:'chiron-hei-hk',         wts:[800], w:800, tail:'sans-serif'},
+  {key:'choco',    name:'巧克力黑体',   fam:'Chocolate Classical Sans', fs:'chocolate-classical-sans', wts:[400], w:400, tail:'sans-serif'},
+  {key:'cactus',   name:'仙人掌明体',   fam:'Cactus Classical Serif', fs:'cactus-classical-serif', wts:[400], w:400, tail:'serif'},
+  {key:'lubri',    name:'文道潮黑',     fam:'WDXL Lubrifont SC',      fs:'wdxl-lubrifont-sc',     wts:[400], w:400, tail:'sans-serif'},
+];
+const FONT_VISIBLE = 6;
+// 号码字体（只用到数字和 +-()），号码按固定字宽逐字排布，所以任何字体都能保持等宽
+const NUM_FONTS = [
+  {key:'follow',    name:'跟随标题字体', fam:'', fs:'', wts:[400], w:700, tail:'sans-serif'},
+  {key:'jbmono',    name:'JetBrains Mono', fam:'JetBrains Mono',    fs:'jetbrains-mono',    wts:[800], w:800, tail:'monospace'},
+  {key:'robotomono',name:'Roboto Mono',    fam:'Roboto Mono',       fs:'roboto-mono',       wts:[700], w:700, tail:'monospace'},
+  {key:'oswald',    name:'Oswald',         fam:'Oswald',            fs:'oswald',            wts:[700], w:700, tail:'sans-serif'},
+  {key:'barlow',    name:'Barlow Condensed', fam:'Barlow Condensed', fs:'barlow-condensed', wts:[700], w:700, tail:'sans-serif'},
+  {key:'bebas',     name:'Bebas Neue',     fam:'Bebas Neue',        fs:'bebas-neue',        wts:[400], w:400, tail:'sans-serif'},
+  {key:'orbitron',  name:'Orbitron',       fam:'Orbitron',          fs:'orbitron',          wts:[700], w:700, tail:'sans-serif'},
+  {key:'teko',      name:'Teko',           fam:'Teko',              fs:'teko',              wts:[600], w:600, tail:'sans-serif'},
+  {key:'rajdhani',  name:'Rajdhani',       fam:'Rajdhani',          fs:'rajdhani',          wts:[700], w:700, tail:'sans-serif'},
+  {key:'chakra',    name:'Chakra Petch',   fam:'Chakra Petch',      fs:'chakra-petch',      wts:[700], w:700, tail:'sans-serif'},
+  {key:'saira',     name:'Saira Condensed', fam:'Saira Condensed',  fs:'saira-condensed',   wts:[700], w:700, tail:'sans-serif'},
+  {key:'bigsh',     name:'Big Shoulders',  fam:'Big Shoulders Display', fs:'big-shoulders-display', wts:[800], w:800, tail:'sans-serif'},
+  {key:'anton',     name:'Anton',          fam:'Anton',             fs:'anton',             wts:[400], w:400, tail:'sans-serif'},
+  {key:'russo',     name:'Russo One',      fam:'Russo One',         fs:'russo-one',         wts:[400], w:400, tail:'sans-serif'},
+  {key:'archivo',   name:'Archivo Black',  fam:'Archivo Black',     fs:'archivo-black',     wts:[400], w:400, tail:'sans-serif'},
+  {key:'montserrat',name:'Montserrat',     fam:'Montserrat',        fs:'montserrat',        wts:[800], w:800, tail:'sans-serif'},
+  {key:'spacemono', name:'Space Mono',     fam:'Space Mono',        fs:'space-mono',        wts:[700], w:700, tail:'monospace'},
+  {key:'plexmono',  name:'IBM Plex Mono',  fam:'IBM Plex Mono',     fs:'ibm-plex-mono',     wts:[700], w:700, tail:'monospace'},
+  {key:'bungee',    name:'Bungee',         fam:'Bungee',            fs:'bungee',            wts:[400], w:400, tail:'sans-serif'},
+  {key:'audiowide', name:'Audiowide',      fam:'Audiowide',         fs:'audiowide',         wts:[400], w:400, tail:'sans-serif'},
+  {key:'silkscreen',name:'Silkscreen',     fam:'Silkscreen',        fs:'silkscreen',        wts:[700], w:700, tail:'sans-serif'},
+  {key:'bodoni',    name:'Bodoni Moda',    fam:'Bodoni Moda',       fs:'bodoni-moda',       wts:[700], w:700, tail:'serif'},
+  {key:'alfaslab',  name:'Alfa Slab One',  fam:'Alfa Slab One',     fs:'alfa-slab-one',     wts:[400], w:400, tail:'serif'},
+  {key:'staatliches', name:'Staatliches',  fam:'Staatliches',       fs:'staatliches',       wts:[400], w:400, tail:'sans-serif'},
+];
+const NUM_VISIBLE = 6;
+NUM_FONTS.forEach(f => { f.stack = [f.fam && `'${f.fam}'`, "'PingFang SC'", "'Microsoft YaHei'", f.tail].filter(Boolean).join(','); });
+const curNumFont = () => NUM_FONTS.find(f => f.key === $('numFont').value) || NUM_FONTS[0];
+const numText = s => s.phones.map(p => p.num).join('') + '0123456789';
+const setStack = f => { f.stack = [f.fam && `'${f.fam}'`, SYS, f.tail].filter(Boolean).join(','); };
+FONT_LIST.forEach(setStack);
+const curFont = () => FONT_LIST.find(f => f.key === fontKey);
+let fontKey = 'serif';
+const CARD_TEXT = '挪车电话';
+
+// 字体 CSS 来源：fontsource（经 jsDelivr 及其国内镜像），失败再回退 Google Fonts。
+// CSS 里的字体按 unicode-range 切成很多小片，只下载用到的字所在的那几片。
+const CDN_HOSTS = ['https://cdn.jsdelivr.net/npm/', 'https://fastly.jsdelivr.net/npm/', 'https://cdn.jsdmirror.com/npm/', 'https://unpkg.com/'];
+const NPMMIRROR = 'https://registry.npmmirror.com/';
+// npmmirror 的路径布局不同（latest/files/<weight>.css），作为最后的国内回退源单独拼
+const cssUrl = (h, fs, w) => h === NPMMIRROR ? `${h}@fontsource/${fs}/latest/files/${w}.css` : `${h}@fontsource/${fs}/${w}.css`;
+let goodHost = '';
+const gf = new Map();
+const BASE_CHARS = '0123456789 -+()（）,.，。！!？?:：' + CARD_TEXT;
+const gfState = f => {
+  if (!gf.has(f.fam)) gf.set(f.fam, {css: '', faces: [], faceJobs: new Map(), ok: null, t: 0, job: null});
+  return gf.get(f.fam);
+};
+
+async function fetchText(url, ms = 8000){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, {signal: ctl.signal});
+    if (!r.ok) throw Object.assign(new Error('http'), {status: r.status});
+    return await r.text();
+  } finally { clearTimeout(timer); }
+}
+const absUrls = (css, base) => css.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g, (_, q, u) => `url(${new URL(u, base).href})`);
+
+async function fetchFontsource(f){
+  const sources = [...CDN_HOSTS, NPMMIRROR];
+  const hosts = goodHost ? [goodHost, ...sources.filter(h => h !== goodHost)] : sources;
+  // 自定义字体不确定有没有粗体，找不到就退回只取 400
+  const sets = f.custom && f.wts.length > 1 ? [f.wts, [400]] : [f.wts];
+  for (const wts of sets) {
+    for (const h of hosts) {
+      try {
+        const parts = await Promise.all(wts.map(async w => {
+          const u = cssUrl(h, f.fs, w);
+          return absUrls(await fetchText(u), u);
+        }));
+        goodHost = h;
+        if (wts !== f.wts) { f.wts = wts; f.w = 400; }
+        return parts.join('\n');
+      } catch (e) {
+        if (e.status === 404) break;
+      }
+    }
+  }
+  return null;
+}
+
+async function fetchGoogle(f){
+  const fam = encodeURIComponent(f.fam).replace(/%20/g, '+');
+  const specs = f.wts.length > 1 ? [`:wght@${f.wts.join(';')}`, ''] : [''];
+  for (const sp of specs) {
+    try {
+      const css = await fetchText(`https://fonts.googleapis.com/css2?family=${fam}${sp}&display=swap`);
+      if (sp === '' && f.wts.length > 1) { f.wts = [400]; f.w = 400; }
+      return css;
+    } catch {}
+  }
+  return null;
+}
+
+function parseFaces(css){
+  return [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => {
+    const b = m[1];
+    const url = (b.match(/url\(([^)]+)\)\s*format\(\s*['"]?woff2/) || b.match(/url\(([^)]+)\)/) || [])[1];
+    const weight = ((b.match(/font-weight:\s*([^;]+);/) || [])[1] || '400').trim();
+    return {url: url && url.replace(/['"]/g, ''), range: (b.match(/unicode-range:\s*([^;]+);/) || [])[1] || '', weight};
+  }).filter(x => x.url).map(x => ({...x, key: `${x.url}|${x.weight}`}));
+}
+
+async function loadCss(f, st){
+  const css = (await fetchFontsource(f)) || (await fetchGoogle(f));
+  st.t = Date.now();
+  if (!css) { st.ok = false; return false; }
+  st.css = css; st.faces = parseFaces(css); st.ok = true;
+  return true;
+}
+
+const byteCache = new Map();
+// 字体文件按 CDN 镜像依次重试，某个镜像打不开时不会拖垮整个字体
+function fetchBytes(url){
+  if (!byteCache.has(url)) {
+    const host = CDN_HOSTS.find(h => url.startsWith(h));
+    const urls = host ? [url, ...CDN_HOSTS.filter(h => h !== host).map(h => h + url.slice(host.length))] : [url];
+    const p = (async () => {
+      let err;
+      for (const u of urls) {
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 15000);
+        try {
+          const r = await fetch(u, {signal: ctl.signal});
+          if (!r.ok) throw new Error('http ' + r.status);
+          return await r.arrayBuffer();
+        } catch (e) { err = e; } finally { clearTimeout(timer); }
+      }
+      throw err;
+    })();
+    p.catch(() => byteCache.delete(url));
+    byteCache.set(url, p);
+  }
+  return byteCache.get(url);
+}
+
+function inRange(range, cps){
+  if (!range) return true;
+  const rs = range.split(',').map(x => x.trim().replace(/^U\+/i, '')).filter(Boolean).map(x => {
+    if (x.includes('?')) return [parseInt(x.replace(/\?/g, '0'), 16), parseInt(x.replace(/\?/g, 'f'), 16)];
+    const [a, b] = x.split('-');
+    return [parseInt(a, 16), parseInt(b || a, 16)];
+  });
+  return cps.some(c => rs.some(([a, b]) => c >= a && c <= b));
+}
+const toCps = text => [...new Set([...text].filter(c => c.trim()))].map(c => c.codePointAt(0));
+
+// 只下载用到的字所在的切片，用 FontFace 直接注册，下载失败能明确得知
+async function loadGF(f, text = ''){
+  if (!f.fam) return true;
+  const st = gfState(f);
+  if (!st.job || (st.ok === false && Date.now() - st.t > 15000)) st.job = loadCss(f, st);
+  if (!(await st.job)) return false;
+  const need = st.faces.filter(x => inRange(x.range, toCps(text || CARD_TEXT)));
+  const res = await Promise.allSettled(need.map(x => {
+    if (!st.faceJobs.has(x.key)) {
+      const job = (async () => {
+        const face = new FontFace(f.fam, await fetchBytes(x.url), {weight: x.weight, style: 'normal', unicodeRange: x.range || 'U+0-10FFFF'});
+        await face.load();
+        document.fonts.add(face);
+      })();
+      job.catch(() => st.faceJobs.delete(x.key));
+      st.faceJobs.set(x.key, job);
+    }
+    return st.faceJobs.get(x.key);
+  }));
+  return res.every(r => r.status === 'fulfilled');
+}
+
+function toDataURI(url){
+  return fetchBytes(url).then(buf => new Promise(res => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result);
+    fr.readAsDataURL(new Blob([buf], {type: 'font/woff2'}));
+  }));
+}
+
+// 导出用：只把用到的字所在的字体切片转成 data URI 内嵌，SVG/PNG 在任何电脑上都不依赖外部字体
+async function embedCss(f, text){
+  const cps = toCps(BASE_CHARS + text);
+  const faces = gfState(f).faces.filter(x => inRange(x.range, cps));
+  const out = await Promise.all(faces.map(async x => {
+    const data = await toDataURI(x.url);
+    return `@font-face{font-family:'${f.fam}';font-style:normal;font-weight:${x.weight};src:url(${data}) format('woff2');${x.range ? `unicode-range:${x.range};` : ''}}`;
+  }));
+  return out.join('\n');
+}
+
+const allText = s => [s.title, s.sub, s.tip, s.qrLabel, ...s.phones.flatMap(p => [p.num, p.label])].join('');
+
+// 参考亚克力标识牌配色
+const PAL = {
+  warn:    {name:'警示黄黑', bg:'#ffd400', header:'#111', title:'#ffd400', sub:'#111', panel:'#fff', panelStroke:'#111', num:'#111', tipBg:'#111', tip:'#ffd400', accent:'#111', stripe:true, stripeColors:['#111', '#ffd400']},
+  caution: {name:'警示红白', bg:'#fff', header:'#d0021b', title:'#fff', sub:'#d0021b', panel:'#fff', panelStroke:'#d0021b', num:'#d0021b', tipBg:'#d0021b', tip:'#fff', accent:'#d0021b', stripe:true, stripeColors:['#d0021b', '#fff']},
+  red:     {name:'醒目红',   bg:'#d7261e', header:'#ffd400', title:'#c0150f', sub:'#fff', panel:'#ffd400', panelStroke:'none', num:'#b30f0a', tipBg:'#fff', tip:'#c0150f', accent:'#ffd400'},
+  blue:    {name:'宽带蓝',   bg:'#1b3fae', header:'#12308a', title:'#fff', sub:'#fff', panel:'#fff', panelStroke:'none', num:'#1b3fae', tipBg:'#ffd400', tip:'#1b3fae', accent:'#ffd400'},
+  navy:    {name:'深蓝金',   bg:'#0a1f44', header:'none', title:'url(#gold)', sub:'#e6c982', panel:'none', panelStroke:'url(#gold)', num:'url(#gold)', tipBg:'none', tip:'#e6c982', accent:'#e6c982', frame:true, frameColor:'url(#gold)', gold:true},
+  green:   {name:'清新绿',   bg:'#f1f7f3', header:'#14804a', title:'#fff', sub:'#14532d', panel:'#fff', panelStroke:'#14804a', num:'#14804a', tipBg:'#14804a', tip:'#fff', accent:'#14804a'},
+  mono:    {name:'黑白简约', bg:'#fff', header:'#111', title:'#fff', sub:'#111', panel:'#fff', panelStroke:'#111', num:'#111', tipBg:'#111', tip:'#fff', accent:'#111'},
+  gold:    {name:'黑金',     bg:'#111418', header:'none', title:'url(#gold)', sub:'#d9b76a', panel:'none', panelStroke:'url(#gold)', num:'url(#gold)', tipBg:'none', tip:'#d9b76a', accent:'#d9b76a', frame:true, frameColor:'url(#gold)', gold:true},
+  redgold: {name:'红金',     bg:'#a80f17', header:'none', title:'url(#gold)', sub:'#f6dca0', panel:'none', panelStroke:'url(#gold)', num:'url(#gold)', tipBg:'none', tip:'#f6dca0', accent:'#f6dca0', frame:true, frameColor:'url(#gold)', gold:true},
+  pink:    {name:'樱花粉',   bg:'#ffe4ec', header:'#ff6b9d', title:'#fff', sub:'#a6204f', panel:'#fff', panelStroke:'#ff6b9d', num:'#d6336c', tipBg:'#ff6b9d', tip:'#fff', accent:'#ff6b9d'},
+  lavender:{name:'薰衣草紫', bg:'#efe7ff', header:'#8b5cf6', title:'#fff', sub:'#5b3aa6', panel:'#fff', panelStroke:'#8b5cf6', num:'#6d3fd6', tipBg:'#8b5cf6', tip:'#fff', accent:'#8b5cf6'},
+  rosegold:{name:'玫瑰金',   bg:'#f6e3dc', header:'none', title:'#a8545f', sub:'#a8545f', panel:'none', panelStroke:'#b76e79', num:'#a8545f', tipBg:'none', tip:'#a8545f', accent:'#b76e79', frame:true, frameColor:'#b76e79'},
+  mint:    {name:'薄荷奶绿', bg:'#e6f7f1', header:'#34c79a', title:'#fff', sub:'#0f6b52', panel:'#fff', panelStroke:'#34c79a', num:'#0f8a69', tipBg:'#34c79a', tip:'#fff', accent:'#34c79a'},
+  midnight:{name:'午夜蓝',   bg:'#14213d', header:'none', title:'#e8eefc', sub:'#a9b8d8', panel:'none', panelStroke:'#7f93c4', num:'#e8eefc', tipBg:'none', tip:'#a9b8d8', accent:'#7f93c4', frame:true, frameColor:'#7f93c4'},
+  emerald: {name:'墨绿金',   bg:'#0f3d2e', header:'none', title:'url(#gold)', sub:'#e6c982', panel:'none', panelStroke:'url(#gold)', num:'url(#gold)', tipBg:'none', tip:'#e6c982', accent:'#e6c982', frame:true, frameColor:'url(#gold)', gold:true},
+  milktea: {name:'奶茶',     bg:'#f1e4d3', header:'#b08968', title:'#fff', sub:'#6b4f3a', panel:'#fffaf3', panelStroke:'#b08968', num:'#7a5a40', tipBg:'#b08968', tip:'#fff', accent:'#b08968'},
+  sky:     {name:'天空蓝',   bg:'#e3f2fd', header:'#3b9ae8', title:'#fff', sub:'#1d4f7c', panel:'#fff', panelStroke:'#3b9ae8', num:'#1d6fb8', tipBg:'#3b9ae8', tip:'#fff', accent:'#3b9ae8'},
+  peach:   {name:'蜜桃橘',   bg:'#fff0e6', header:'#ff8a5b', title:'#fff', sub:'#a63f12', panel:'#fff', panelStroke:'#ff8a5b', num:'#d9531e', tipBg:'#ff8a5b', tip:'#fff', accent:'#ff8a5b'},
+  minimal: {name:'极简白',   bg:'#fff', header:'none', title:'#111', sub:'#555', panel:'none', panelStroke:'#111', num:'#111', tipBg:'none', tip:'#555', accent:'#111'},
+  chalk:   {name:'校园黑板', bg:'#1f3d36', header:'none', title:'#f5f5ef', sub:'#cfe3d8', panel:'none', panelStroke:'#f5f5ef', num:'#f5e6a8', tipBg:'none', tip:'#f5e6a8', accent:'#f5e6a8', frame:true, frameColor:'#c89b5a'},
+  college: {name:'学院红',   bg:'#f7f1e3', header:'#7a1f2b', title:'#f7f1e3', sub:'#5a1620', panel:'#fffdf7', panelStroke:'#7a1f2b', num:'#7a1f2b', tipBg:'#7a1f2b', tip:'#f7f1e3', accent:'#b8923a'},
+  business:{name:'商务灰',   bg:'#eceff3', header:'#3d4654', title:'#fff', sub:'#2c3440', panel:'#fff', panelStroke:'#9aa5b4', num:'#2c3440', tipBg:'#3d4654', tip:'#fff', accent:'#9aa5b4'},
+  carbon:  {name:'商务黑银', bg:'#15171a', header:'none', title:'#e5e7eb', sub:'#9ca3af', panel:'none', panelStroke:'#9ca3af', num:'#f3f4f6', tipBg:'none', tip:'#9ca3af', accent:'#9ca3af', frame:true, frameColor:'#9ca3af'},
+  office:  {name:'职场青',   bg:'#eef6f6', header:'#0f5f66', title:'#fff', sub:'#0b3f44', panel:'#fff', panelStroke:'#0f5f66', num:'#0b4a50', tipBg:'#0f5f66', tip:'#fff', accent:'#0f5f66'},
+  glow:    {name:'夜光绿',   bg:'#0d1117', header:'none', title:'#7cffb2', sub:'#b6f5d3', panel:'none', panelStroke:'#7cffb2', num:'#7cffb2', tipBg:'none', tip:'#7cffb2', accent:'#7cffb2', frame:true, frameColor:'#7cffb2'},
+  guofeng: {name:'国风朱砂', bg:'#f4ead5', header:'#b3261e', title:'#f4ead5', sub:'#3b2a1a', panel:'#fbf5e6', panelStroke:'#3b2a1a', num:'#8f1d17', tipBg:'#3b2a1a', tip:'#f4ead5', accent:'#b3261e'},
+  blocks:  {name:'积木童趣', bg:'#ffd23f', header:'#d62839', title:'#fff', sub:'#1d3557', panel:'#fff', panelStroke:'#1d3557', num:'#1d3557', tipBg:'#1d3557', tip:'#ffd23f', accent:'#1d3557'},
+  inverse: {name:'黑白反色', bg:'#111', header:'#fff', title:'#111', sub:'#fff', panel:'none', panelStroke:'#fff', num:'#fff', tipBg:'#fff', tip:'#111', accent:'#fff'},
+};
+const PHONE = 'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z';
+
+let tpl = 'gold';
+let qrImg = '';
+// 自动生成的二维码配色 [深色模块, 浅色底]，保持深浅对比以免扫不出
+const QRC = {
+  warn: ['#111', '#fff'], caution: ['#d0021b', '#fff'], red: ['#b30f0a', '#ffd400'], blue: ['#1b3fae', '#fff'],
+  navy: ['#0a1f44', '#f1deb0'], green: ['#0f5c36', '#fff'], mono: ['#111', '#fff'],
+  gold: ['#111418', '#ecd9a0'], redgold: ['#6e0a10', '#f6e3b0'],
+  pink: ['#a61e4d', '#fff'], lavender: ['#4c2a99', '#fff'], rosegold: ['#8a3d48', '#fff7f3'], mint: ['#0b5c45', '#fff'],
+  midnight: ['#14213d', '#e8eefc'], emerald: ['#0f3d2e', '#f3e3b3'], milktea: ['#5c4330', '#fff'], sky: ['#14568f', '#fff'], peach: ['#b8420f', '#fff'], minimal: ['#111', '#fff'],
+  chalk: ['#1f3d36', '#f5f5ef'], college: ['#7a1f2b', '#fffdf7'], business: ['#2c3440', '#fff'], carbon: ['#15171a', '#e5e7eb'],
+  office: ['#0b4a50', '#fff'], glow: ['#0d1117', '#b6f5d3'], guofeng: ['#8f1d17', '#fbf5e6'], blocks: ['#1d3557', '#fff'], inverse: ['#111', '#fff'],
+};
+
+// 二维码编码器：字节模式、纠错等级 M、版本 1-10（约 200 字节），足够存 tel: 或短链接
+const QR_M = [null, [[1, 26, 16]], [[1, 44, 28]], [[1, 70, 44]], [[2, 50, 32]], [[2, 67, 43]], [[4, 43, 27]], [[4, 49, 31]], [[2, 60, 38], [2, 61, 39]], [[3, 58, 36], [2, 59, 37]], [[4, 69, 43], [1, 70, 44]]];
+const QR_H = [null, [[1, 26, 9]], [[1, 44, 16]], [[2, 35, 13]], [[4, 25, 9]], [[2, 33, 11], [2, 34, 12]], [[4, 43, 15]], [[4, 39, 13], [1, 40, 14]], [[4, 40, 14], [2, 41, 15]], [[4, 36, 12], [4, 37, 13]], [[6, 43, 15], [2, 44, 16]]];
+const QR_RS = {M: QR_M, H: QR_H};
+let lastQrLevel = '';
+const QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+const QR_MASKS = [
+  (r, c) => (r + c) % 2 === 0, r => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0,
+  (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => (r * c) % 2 + (r * c) % 3 === 0,
+  (r, c) => ((r * c) % 2 + (r * c) % 3) % 2 === 0, (r, c) => ((r * c) % 3 + (r + c) % 2) % 2 === 0,
+];
+const GF_EXP = [], GF_LOG = [];
+for (let i = 0, x = 1; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+const gmul = (a, b) => a && b ? GF_EXP[(GF_LOG[a] + GF_LOG[b]) % 255] : 0;
+function rsEc(data, n){
+  let g = [1];
+  for (let i = 0; i < n; i++) {
+    const ng = new Array(g.length + 1).fill(0);
+    g.forEach((v, j) => { ng[j] ^= v; ng[j + 1] ^= gmul(v, GF_EXP[i]); });
+    g = ng;
+  }
+  const res = [...data, ...new Array(n).fill(0)];
+  for (let i = 0; i < data.length; i++) {
+    const c = res[i];
+    if (c) g.forEach((v, j) => { res[i + j] ^= gmul(v, c); });
+  }
+  return res.slice(data.length);
+}
+const bchLen = d => { let k = 0; while (d) { k++; d >>>= 1; } return k; };
+function bch(data, poly, shift){
+  let d = data << shift;
+  while (bchLen(d) >= bchLen(poly)) d ^= poly << (bchLen(d) - bchLen(poly));
+  return (data << shift) | d;
+}
+
+// 返回布尔矩阵，内容过长返回 null
+function qrMatrix(text, level = 'H'){
+  const bytes = [...new TextEncoder().encode(text)];
+  const findVer = tbl => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(v => 4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= tbl[v].reduce((s, [c, , d]) => s + c * d, 0) * 8);
+  // 高级别放不下时自动降为 M
+  let lv = level, ver = findVer(QR_RS[lv]);
+  if (!ver && lv !== 'M') { lv = 'M'; ver = findVer(QR_M); }
+  if (!ver) return null;
+  const spec = QR_RS[lv][ver];
+  const dataCap = spec.reduce((s, [c, , d]) => s + c * d, 0);
+  const bits = [];
+  const put = (v, len) => { for (let i = len - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+  for (let i = 0; i < 4 && bits.length < dataCap * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  for (let p = 0; bits.length < dataCap * 8; p++) put(p % 2 ? 0x11 : 0xec, 8);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+
+  const blocks = [];
+  let off = 0;
+  for (const [cnt, total, dc] of spec) for (let i = 0; i < cnt; i++) {
+    const data = cw.slice(off, off + dc); off += dc;
+    blocks.push({data, ec: rsEc(data, total - dc)});
+  }
+  const stream = [];
+  for (let i = 0; i < Math.max(...blocks.map(b => b.data.length)); i++) blocks.forEach(b => { if (i < b.data.length) stream.push(b.data[i]); });
+  for (let i = 0; i < blocks[0].ec.length; i++) blocks.forEach(b => stream.push(b.ec[i]));
+
+  const size = 17 + 4 * ver;
+  const build = mask => {
+    const m = Array.from({length: size}, () => new Array(size).fill(null));
+    const set = (r, c, v) => { if (r >= 0 && r < size && c >= 0 && c < size) m[r][c] = v; };
+    for (const [fr, fc] of [[0, 0], [0, size - 7], [size - 7, 0]]) {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        const inR = dr >= 0 && dr <= 6, inC = dc >= 0 && dc <= 6;
+        set(fr + dr, fc + dc, (inR && (dc === 0 || dc === 6)) || (inC && (dr === 0 || dr === 6)) || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+      }
+    }
+    for (let i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const ap = QR_ALIGN[ver], last = ap[ap.length - 1];
+    for (const r of ap) for (const c of ap) {
+      if ((r === 6 && c === 6) || (r === 6 && c === last) || (r === last && c === 6)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+    }
+    for (let i = 0; i < 9; i++) { if (m[8][i] === null) m[8][i] = false; if (m[i][8] === null) m[i][8] = false; }
+    for (let i = 0; i < 8; i++) { if (m[8][size - 1 - i] === null) m[8][size - 1 - i] = false; if (m[size - 1 - i][8] === null) m[size - 1 - i][8] = false; }
+    m[size - 8][8] = true;
+    if (ver >= 7) {
+      const vb = bch(ver, 0x1f25, 12);
+      for (let i = 0; i < 18; i++) {
+        const bit = ((vb >> i) & 1) === 1;
+        m[Math.floor(i / 3)][(i % 3) + size - 11] = bit;
+        m[(i % 3) + size - 11][Math.floor(i / 3)] = bit;
+      }
+    }
+    let inc = -1, row = size - 1, bi = 7, byte = 0;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (;;) {
+        for (let c = 0; c < 2; c++) {
+          if (m[row][col - c] === null) {
+            let dark = byte < stream.length && ((stream[byte] >>> bi) & 1) === 1;
+            if (QR_MASKS[mask](row, col - c)) dark = !dark;
+            m[row][col - c] = dark;
+            if (--bi < 0) { byte++; bi = 7; }
+          }
+        }
+        row += inc;
+        if (row < 0 || row >= size) { row -= inc; inc = -inc; break; }
+      }
+    }
+    const fb = bch(((lv === 'H' ? 2 : 0) << 3) | mask, 0x537, 10) ^ 0x5412;   // 格式位前缀：M=00，H=10
+    for (let i = 0; i < 15; i++) {
+      const bit = ((fb >> i) & 1) === 1;
+      m[i < 6 ? i : i < 8 ? i + 1 : size - 15 + i][8] = bit;
+      m[8][i < 8 ? size - i - 1 : i < 9 ? 15 - i : 14 - i] = bit;
+    }
+    m[size - 8][8] = true;
+    return m;
+  };
+  const penalty = m => {
+    let lost = 0, dark = 0;
+    const at = (r, c) => m[r][c];
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+      let same = 0;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if ((dr || dc) && r + dr >= 0 && r + dr < size && c + dc >= 0 && c + dc < size && at(r + dr, c + dc) === at(r, c)) same++;
+      }
+      if (same > 5) lost += same - 2;
+      if (at(r, c)) dark++;
+      if (r < size - 1 && c < size - 1) {
+        const k = at(r, c) + at(r + 1, c) + at(r, c + 1) + at(r + 1, c + 1);
+        if (k === 0 || k === 4) lost += 3;
+      }
+      if (c < size - 6 && at(r, c) && !at(r, c + 1) && at(r, c + 2) && at(r, c + 3) && at(r, c + 4) && !at(r, c + 5) && at(r, c + 6)) lost += 40;
+      if (r < size - 6 && at(r, c) && !at(r + 1, c) && at(r + 2, c) && at(r + 3, c) && at(r + 4, c) && !at(r + 5, c) && at(r + 6, c)) lost += 40;
+    }
+    return lost + Math.floor(Math.abs(dark * 100 / size / size - 50) / 5) * 10;
+  };
+  let best = null, bestScore = Infinity;
+  for (let mask = 0; mask < 8; mask++) {
+    const m = build(mask), sc = penalty(m);
+    if (sc < bestScore) { best = m; bestScore = sc; }
+  }
+  best.level = lv;
+  return best;
+}
+
+function fit(text, size, maxW, weight, font){
+  mctx.font = `${weight} 100px ${font}`;
+  const w = mctx.measureText(text).width / 100 * size;
+  return w > maxW ? size * maxW / w : size;
+}
+
+// 二维码内容：tel 只能放一个号码，vCard 可带上全部号码
+const QR_TYPES = {
+  tel:    {tip: '系统相机扫码直接弹出拨号界面；微信「扫一扫」会拦截 tel:，只显示号码需复制。只编码第一个电话。', label: '扫一扫•联系车主'},
+  vcard:  {tip: '仅系统相机扫码会弹出「添加联系人」。微信「扫一扫」不支持，只会显示文本供复制。包含全部号码。', label: '扫一扫•保存联系人'},
+  link:   {tip: '微信只会打开网址，所以用中转页 index.html 再拨号，默认使用当前页面所在目录（部署后就是你的域名）。二维码会带上全部电话（最多 5 个），多个号码由扫码人选择。网页不再可访问时二维码失效。', label: '扫一扫•联系车主'},
+  text:   {tip: '100% 全平台兼容，扫码后显示号码文字，需要手动复制拨打。只编码第一个电话。', label: '扫一扫•查看号码'},
+  custom: {tip: '内容不超过约 200 字节。链接类二维码依赖对应网站长期可访问。', label: '扫一扫•查看'},
+};
+const digitsOf = num => num.replace(/[^\d+]/g, '');
+// unpkg 的目录地址会跳到文件浏览页，改用包名短链（入口见 package.json 的 unpkg 字段）
+const CALL_BASE = location.hostname === 'unpkg.com' ? 'https://unpkg.com/car-call' : new URL('./', location.href).href;
+// 设计器风格 -> 中转页 (index.html) 的 theme 参数
+const CALL_THEME = {warn: 'yellow', blue: 'blue', red: 'red', caution: 'red', green: 'green', gold: 'gold', navy: 'gold', redgold: 'gold', mono: 'mono', pink: 'pink', lavender: 'lavender', rosegold: 'rose', mint: 'mint', midnight: 'midnight', emerald: 'emerald', milktea: 'tea', sky: 'sky', peach: 'peach', minimal: 'minimal',
+  chalk: 'chalk', college: 'college', business: 'business', carbon: 'carbon', office: 'office', glow: 'glow', guofeng: 'guofeng', blocks: 'blocks', inverse: 'inverse'};
+function qrPayload(type, phones, custom){
+  if (type === 'custom') return custom;
+  if (!phones.length) return '';
+  if (type === 'tel') return 'tel:' + digitsOf(phones[0].num);
+  if (type === 'text') return digitsOf(phones[0].num);
+  if (type === 'link') {
+    const base = custom || CALL_BASE;
+    // 格式见 index.html 开头注释：?tel=号码1,号码2[&name=..][&theme=..]，默认名称和默认主题都省略
+    const defs = ['车主', '备用', '家属', '联系人', '联系人'];
+    const list = phones.slice(0, 5);
+    const nums = list.map(p => encodeURIComponent(digitsOf(p.num))).join(',');
+    const named = list.some((p, i) => p.label && p.label !== defs[i]);
+    const theme = CALL_THEME[tpl] || 'gold';
+    return `${base}${base.includes('?') ? '&' : '?'}tel=${nums}`
+      + (named ? `&name=${list.map(p => encodeURIComponent(p.label.slice(0, 8))).join(',')}` : '')
+      + (theme !== 'gold' ? `&theme=${theme}` : '');
+  }
+  const esc2 = v => v.replace(/[\\,;]/g, '\\$&');
+  return ['BEGIN:VCARD', 'VERSION:3.0', `FN:${esc2(phones[0].label || '车主')}`,
+    ...phones.map(p => `TEL;TYPE=CELL:${digitsOf(p.num)}`), 'NOTE:挪车联系', 'END:VCARD'].join('\r\n');
+}
+
+function read(){
+  const phones = [1, 2, 3].map(i => ({num: $('p' + i).value.trim(), label: $('l' + i).value.trim()})).filter(p => p.num);
+  return {
+    W: Math.max(40, +$('w').value || 200), H: Math.max(30, +$('h').value || 100), R: Math.max(0, +$('r').value || 0),
+    title: $('title').value.trim(), sub: $('sub').value.trim(), tip: $('tip').value.trim(),
+    phones,
+    font: curFont().stack, fw: curFont().w,
+    numFont: curNumFont().fam ? curNumFont().stack : '', numW: curNumFont().w,
+    align: $('align').value, holes: $('holes').checked,
+    qr: $('qrOn').checked, qrLabel: $('qrLabel').value.trim(), qrMode: $('qrMode').value, qrType: $('qrType').value, qrEc: $('qrEc').value,
+    qrContent: qrPayload($('qrType').value, phones, $('qrText').value.trim()),
+  };
+}
+
+function buildSVG(s, embed = false){
+  const {W, H, font: F} = s;
+  const P = PAL[tpl];
+  const m = Math.min(W, H);
+  const portrait = H > W * 1.1;
+  const pad = m * 0.06;
+  const sb = P.stripe ? m * 0.06 : 0;
+  const edge = P.frame ? m * 0.05 : sb;
+  const wT = s.fw, wM = Math.min(s.fw, 700), wN = Math.min(s.fw, 800);
+  const NF = s.numFont || F, wNum = s.numFont ? s.numW : wN;
+  // 号码逐字放在等宽格子里（宽度取 0-9 的最大值），不依赖字体本身是否等宽
+  const monoLayout = (text, maxFs, avail, wgt, font) => {
+    mctx.font = `${wgt} 100px ${font}`;
+    const cell = Math.max(...'0123456789'.split('').map(c => mctx.measureText(c).width)) * 1.05;
+    const adv = ch => ch === ' ' ? cell * 0.5 : cell;
+    const total = [...text].reduce((a, ch) => a + adv(ch), 0);
+    const fs = Math.min(maxFs, avail / total * 100), u = fs / 100;
+    let x = 0, chars = '';
+    const xs = [];
+    for (const ch of text) {
+      const a = adv(ch) * u;
+      if (ch !== ' ') { xs.push(x + a / 2); chars += ch; }
+      x += a;
+    }
+    return {fs, xs, chars, width: x};
+  };
+  const left = s.align === 'left';
+  const at = (x0, w) => left ? [x0, 'start'] : [x0 + w / 2, 'middle'];
+
+  let defs = `<clipPath id="cp"><rect width="${W}" height="${H}" rx="${s.R}"/></clipPath>`;
+  if (P.stripe) defs += `<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="${P.stripeColors[0]}"/><rect x="4" width="4" height="8" fill="${P.stripeColors[1]}"/></pattern>`;
+  if (P.gold) defs += `<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e3a1"/><stop offset=".5" stop-color="#d4a843"/><stop offset="1" stop-color="#9c7421"/></linearGradient>`;
+
+  const holeR = 2.2, holeIn = Math.max(s.R * 0.5, 4.5);
+  const holePts = s.holes ? [[holeIn, holeIn], [W - holeIn, holeIn], [holeIn, H - holeIn], [W - holeIn, H - holeIn]] : [];
+  defs += `<mask id="mk"><rect width="${W}" height="${H}" fill="#fff"/>${holePts.map(([x, y]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${holeR}" fill="#0006" stroke="#0006" stroke-width="0.3"/>`).join('')}</mask>`;
+
+  let g = `<rect width="${W}" height="${H}" fill="${P.bg}"/>`;
+  if (P.stripe) g += `<rect width="${W}" height="${n(sb)}" fill="url(#hz)"/><rect y="${n(H - sb)}" width="${W}" height="${n(sb)}" fill="url(#hz)"/>`;
+
+  // 标题区
+  const hh = H * (portrait ? 0.18 : 0.24);
+  // 字的基础宽度不足目标宽度时用字距拉开，让短文案也能铺满行
+  const spread = (text, fs, wgt, target, cap) => {
+    mctx.font = `${wgt} 100px ${F}`;
+    const base = mctx.measureText(text).width / 100 * fs, cnt = [...text].length;
+    return Math.max(fs * 0.04, Math.min((target - base) / Math.max(cnt - 1, 1), cap));
+  };
+  const hTop = edge, hBot = hTop + hh;
+  if (P.header !== 'none') g += `<rect y="${n(hTop)}" width="${W}" height="${n(hh)}" fill="${P.header}"/>`;
+  else g += `<line x1="${n(pad + edge)}" y1="${n(hBot)}" x2="${n(W - pad - edge)}" y2="${n(hBot)}" stroke="${P.accent}" stroke-width="0.5"/>`;
+  if (s.title) {
+    const tw = W - 2 * pad - 2 * edge;
+    const fs = fit(s.title, hh * 0.74, tw * 0.9, wT, F);
+    const ls = spread(s.title, fs, wT, tw * 0.9, fs * 0.5);
+    const [ax0, an] = at(pad + edge, tw);
+    const ax = an === 'middle' ? ax0 + ls / 2 : ax0;
+    g += `<text x="${n(ax)}" y="${n(hTop + hh / 2)}" dy="0.35em" text-anchor="${an}" font-size="${n(fs)}" font-weight="${wT}" letter-spacing="${n(ls)}" fill="${P.title}">${esc(s.title)}</text>`;
+  }
+
+  // 底部提示
+  const th = s.tip ? H * (portrait ? 0.08 : 0.12) : 0;
+  const tipTop = H - edge - th;
+  if (s.tip) {
+    if (P.tipBg !== 'none') g += `<rect y="${n(tipTop)}" width="${W}" height="${n(th)}" fill="${P.tipBg}"/>`;
+    const tw = W - 2 * pad - 2 * edge;
+    const fs = fit(s.tip, th * 0.55, tw * 0.92, wM, F);
+    const ls = spread(s.tip, fs, wM, tw * 0.8, fs * 0.3);
+    const [ax0, an] = at(pad + edge, tw);
+    const ax = an === 'middle' ? ax0 + ls / 2 : ax0;
+    g += `<text x="${n(ax)}" y="${n(tipTop + th / 2)}" dy="0.35em" text-anchor="${an}" font-size="${n(fs)}" font-weight="${wM}" letter-spacing="${n(ls)}" fill="${P.tip}">${esc(s.tip)}</text>`;
+  }
+
+  // 主体区
+  const bodyTop = hBot + pad * 0.7;
+  const bodyBot = s.tip ? tipTop - pad * 0.6 : H - edge - pad;
+  let tx = pad + edge, tw = W - 2 * (pad + edge), tTop = bodyTop, tBot = bodyBot;
+
+  if (s.qr) {
+    const qLines = s.qrLabel.split('\n').map(x => x.trim()).filter(Boolean);
+    const lineH = m * 0.06;
+    const qGap = qLines.length ? m * 0.035 : 0;
+    const lh = qLines.length * lineH + qGap;
+    let qs, qx, qy;
+    if (portrait) {
+      qs = Math.min((bodyBot - bodyTop) * 0.5 - lh, tw);
+      qx = (W - qs) / 2; qy = bodyBot - lh - qs;
+      tBot = qy - pad * 0.6;
+    } else {
+      qs = Math.min(bodyBot - bodyTop - lh, tw * 0.34);
+      qx = W - pad - edge - qs; qy = bodyTop + (bodyBot - bodyTop - qs - lh) / 2;
+      tw = qx - pad - tx;
+    }
+    const auto = s.qrMode === 'auto';
+    const [qfg, qbg] = auto ? (QRC[tpl] || ['#111', '#fff']) : ['#111', '#fff'];
+    const mat = auto && s.qrContent ? qrMatrix(s.qrContent, s.qrEc) : null;
+    lastQrLevel = mat ? mat.level : '';
+    g += `<rect x="${n(qx)}" y="${n(qy)}" width="${n(qs)}" height="${n(qs)}" rx="2" fill="${qbg}" stroke="${P.panelStroke === 'none' ? 'none' : P.panelStroke}" stroke-width="0.8"/>`;
+    if (mat) {
+      const k = mat.length, q = 2.5, u = qs / (k + 2 * q), f3 = v => +v.toFixed(3);
+      let d = '';
+      for (let r = 0; r < k; r++) {
+        for (let c = 0; c < k;) {
+          if (!mat[r][c]) { c++; continue; }
+          let e = c;
+          while (e < k && mat[r][e]) e++;
+          d += `M${f3(qx + (q + c) * u)} ${f3(qy + (q + r) * u)}h${f3((e - c) * u)}v${f3(u)}h${f3(-(e - c) * u)}z`;
+          c = e;
+        }
+      }
+      g += `<path d="${d}" fill="${qfg}" shape-rendering="crispEdges"/>`;
+    } else if (!auto && qrImg) g += `<image href="${qrImg}" x="${n(qx + 1.5)}" y="${n(qy + 1.5)}" width="${n(qs - 3)}" height="${n(qs - 3)}" preserveAspectRatio="xMidYMid meet"/>`;
+    else {
+      const hint = !auto ? '二维码位置' : s.qrContent ? '内容过长' : ['custom', 'link'].includes(s.qrType) ? '请填写地址' : '请填电话';
+      g += `<rect x="${n(qx + qs * 0.12)}" y="${n(qy + qs * 0.12)}" width="${n(qs * 0.76)}" height="${n(qs * 0.76)}" fill="none" stroke="#999" stroke-width="0.5" stroke-dasharray="2 1.5"/><text x="${n(qx + qs / 2)}" y="${n(qy + qs / 2)}" dy="0.35em" text-anchor="middle" font-size="${n(qs * 0.1)}" fill="#999">${hint}</text>`;
+    }
+    qLines.forEach((line, i) => {
+      const fs = fit(line, lineH * 0.72, qs + pad * 2, wM, F);
+      g += `<text x="${n(qx + qs / 2)}" y="${n(qy + qs + qGap + lineH * (i + 0.5))}" dy="0.35em" text-anchor="middle" font-size="${n(fs)}" font-weight="${wM}" fill="${P.sub}">${esc(line)}</text>`;
+    });
+  }
+
+  // 副标题 + 电话作为一个整体在主体区垂直居中，面板高度不超过标题区，避免头重脚轻
+  const k = s.phones.length, gap = pad * 0.5;
+  let subFs = 0, rh = 0;
+  if (s.sub) {
+    subFs = fit(s.sub, Math.min((tBot - tTop) * 0.2, m * 0.1), tw * 0.96, wM, F);
+    rh = subFs * 1.6;
+  }
+  const subGap = s.sub && k ? gap : 0;
+  const ph = k ? Math.max(0, Math.min((tBot - tTop - rh - subGap - gap * (k - 1)) / k, tw * 0.22, hh * (k === 1 ? 1.1 : 0.85))) : 0;
+  const blockH = rh + subGap + (k ? ph * k + gap * (k - 1) : 0);
+  let y = tTop + Math.max(0, (tBot - tTop - blockH) / 2);
+
+  if (s.sub) {
+    const [ax, an] = at(tx, tw);
+    g += `<text x="${n(ax)}" y="${n(y + rh / 2)}" dy="0.35em" text-anchor="${an}" font-size="${n(subFs)}" font-weight="${wM}" fill="${P.sub}">${esc(s.sub)}</text>`;
+    y += rh + subGap;
+  }
+
+  if (k) {
+    for (const p of s.phones) {
+      const strokeAttr = P.panelStroke === 'none' ? '' : ` stroke="${P.panelStroke}" stroke-width="0.8"`;
+      g += `<rect x="${n(tx)}" y="${n(y)}" width="${n(tw)}" height="${n(ph)}" rx="${n(ph * 0.22)}" fill="${P.panel}"${strokeAttr}/>`;
+      let nx0;
+      if (p.label) {
+        // 标签药丸：用号码色填充，文字取面板底色
+        const lfs = ph * 0.3, lh = ph * 0.5;
+        mctx.font = `${wN} 100px ${F}`;
+        const lw = mctx.measureText(p.label).width / 100 * lfs + ph * 0.36;
+        const lx = tx + ph * 0.2;
+        g += `<rect x="${n(lx)}" y="${n(y + (ph - lh) / 2)}" width="${n(lw)}" height="${n(lh)}" rx="${n(lh / 2)}" fill="${P.num}"/>`;
+        g += `<text x="${n(lx + lw / 2)}" y="${n(y + ph / 2)}" dy="0.35em" text-anchor="middle" font-size="${n(lfs)}" font-weight="${wN}" fill="${P.panel === 'none' ? P.bg : P.panel}">${esc(p.label)}</text>`;
+        nx0 = lx + lw + ph * 0.15;
+      } else {
+        const is = ph * 0.5, ix = tx + ph * 0.3;
+        g += `<path d="${PHONE}" fill="${P.num}" transform="translate(${n(ix)} ${n(y + (ph - is) / 2)}) scale(${n(is / 24)})"/>`;
+        nx0 = ix + is + ph * 0.15;
+      }
+      const avail = tx + tw - ph * 0.2 - nx0;
+      const ml = monoLayout(p.num, ph * 0.62, avail, wNum, NF);
+      const x0 = left ? nx0 : nx0 + (avail - ml.width) / 2;
+      g += `<text x="${ml.xs.map(v => n(x0 + v)).join(' ')}" y="${n(y + ph / 2)}" dy="0.35em" text-anchor="middle"${s.numFont ? ` font-family="${esc(s.numFont)}"` : ''} font-size="${n(ml.fs)}" font-weight="${wNum}" fill="${P.num}">${esc(ml.chars)}</text>`;
+      y += ph + gap;
+    }
+  }
+
+  if (P.frame) {
+    const e = edge * 0.5, fc = P.frameColor;
+    g += `<rect x="${n(e)}" y="${n(e)}" width="${n(W - 2 * e)}" height="${n(H - 2 * e)}" rx="${n(Math.max(0, s.R - e))}" fill="none" stroke="${fc}" stroke-width="0.7"/>`;
+    g += `<rect x="${n(e + 1.4)}" y="${n(e + 1.4)}" width="${n(W - 2 * e - 2.8)}" height="${n(H - 2 * e - 2.8)}" rx="${n(Math.max(0, s.R - e - 1.4))}" fill="none" stroke="${fc}" stroke-width="0.25"/>`;
+  }
+
+  const rings = holePts.map(([x, y]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${holeR}" fill="none" stroke="#0006" stroke-width="0.3"/>`).join('');
+  const fontStyle = embed && s.embedCss ? `<style><![CDATA[${s.embedCss}]]></style>` : '';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" font-family="${esc(F)}">
+<defs>${fontStyle}${defs}</defs>
+<g mask="url(#mk)"><g clip-path="url(#cp)">${g}</g></g>${rings}
+</svg>`;
+}
+
+function paint(){
+  syncClear();
+  const s = read();
+  $('qrAutoBox').hidden = s.qrMode !== 'auto';
+  $('qrCustomBox').hidden = !['custom', 'link'].includes(s.qrType);
+  $('qrCustomLabel').textContent = s.qrType === 'link' ? '中转页地址（留空 = 当前页面所在目录，会自动追加 ?tel=号码）' : '自定义内容';
+  $('qrText').placeholder = s.qrType === 'link' ? CALL_BASE : 'https://...';
+  $('dlRelay').hidden = s.qrType !== 'link';
+  $('qrTypeTip').textContent = QR_TYPES[s.qrType].tip;
+  $('qrImgBox').hidden = s.qrMode !== 'image';
+  $('stage').innerHTML = buildSVG(s).replace(/^<\?xml[^>]*\?>\s*/, '');
+  $('meta').textContent = `实际尺寸 ${s.W} × ${s.H} mm ｜ 风格：${PAL[tpl].name}。字体在线加载，已内嵌到导出的 SVG / PNG（PNG 约 300dpi）。交给商家用 SVG 时请先把文字转曲。${s.qr && s.qrMode === 'auto' && lastQrLevel && lastQrLevel !== s.qrEc ? ' 二维码内容较长，已自动降为 M 级。' : ''}`;
+  const qrContent = s.qr && s.qrMode === 'auto' ? s.qrContent : '';
+  $('qrBox').hidden = !qrContent;
+  if (qrContent) $('qrOut').textContent = qrContent;
+}
+
+let loadTimer = 0, renderToken = 0, histTimer = 0, histBusy = false;
+// 先用当前已有字体立即重绘，再防抖加载缺失的字形并重绘
+function render(){
+  paint();
+  if (!histBusy) histSchedule();
+  const token = ++renderToken;
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(async () => {
+    const f = curFont(), nf = curNumFont();
+    if (!f.fam && !nf.fam) { $('fontStatus').textContent = ''; return; }
+    $('fontStatus').textContent = '加载中…';
+    const cur = read();
+    const oks = await Promise.all([loadGF(f, allText(cur)), loadGF(nf, numText(cur))]);
+    const ok = oks.every(Boolean);
+    if (token !== renderToken) return;
+    $('fontStatus').textContent = ok ? '' : '加载失败（可能离线或字体名不对），已用系统字体';
+    paint();
+  }, 250);
+}
+
+// 导出前确保字体子集已包含全部文字
+async function exportSVGString(){
+  const f = curFont();
+  const text = allText(read());
+  const ok = await loadGF(f, text);
+  const s = read();
+  if (f.fam && !ok) alert('字体加载失败，导出的文件将使用系统字体');
+  s.embedCss = f.fam && ok ? await embedCss(f, text) : '';
+  const nf = curNumFont();
+  if (nf.fam && await loadGF(nf, numText(s))) s.embedCss += '\n' + await embedCss(nf, numText(s));
+  return {s, svg: buildSVG(s, true)};
+}
+
+function download(url, name){
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+}
+
+$('dlSvg').onclick = async () => {
+  const {svg} = await exportSVGString();
+  const url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+  download(url, '挪车牌.svg');
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+$('dlPng').onclick = async () => {
+  const {s, svg} = await exportSVGString();
+  const k = 12; // 12px/mm ≈ 305dpi
+  const url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+  const img = new Image();
+  img.src = url;
+  try { await img.decode(); } catch { alert('导出失败'); return; }
+  const c = document.createElement('canvas');
+  c.width = Math.round(s.W * k); c.height = Math.round(s.H * k);
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, c.width, c.height);
+  // 部分浏览器首次绘制 SVG 内嵌字体时会缺字，等一帧后重绘一次
+  await new Promise(r => setTimeout(r, 150));
+  g.clearRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  download(c.toDataURL('image/png'), '挪车牌.png');
+};
+
+// 模板卡片（迷你预览：标题条 + 电话框）。前 5 个常驻显示，其余折叠
+const css = v => String(v).startsWith('url') ? '#d4a843' : v;
+const TPL_MAIN = ['warn', 'blue', 'red', 'gold', 'green'];
+for (const [key, P] of Object.entries(PAL)) {
+  const b = document.createElement('button');
+  b.className = 'tpl'; b.dataset.k = key;
+  const hdr = P.header === 'none' ? `border-bottom:2px solid ${css(P.accent)}` : `background:${P.header}`;
+  const pnl = `background:${P.panel === 'none' ? 'transparent' : P.panel};border:1.5px solid ${P.panelStroke === 'none' ? 'transparent' : css(P.panelStroke)}`;
+  const frame = P.frame ? `box-shadow:inset 0 0 0 2px ${css(P.frameColor)};` : '';
+  const strip = P.stripe ? `<s style="background:repeating-linear-gradient(45deg,${P.stripeColors[0]} 0 4px,${P.stripeColors[1]} 4px 8px)"></s>` : '';
+  b.innerHTML = `<i style="background:${P.bg};${frame}"><b style="${hdr}"></b><u style="${pnl}"></u>${strip}</i><span>${P.name}</span>`;
+  b.onclick = () => { tpl = key; syncTpl(); render(); };
+  $(TPL_MAIN.includes(key) ? 'tpls' : 'tplsMore').appendChild(b);
+}
+function syncTpl(){ document.querySelectorAll('.tpl').forEach(b => b.classList.toggle('active', b.dataset.k === tpl)); }
+
+// 字体卡片：前 6 个常驻显示，其余在“更多字体”里，展开时才加载
+function addFontCard(f, box){
+  const b = document.createElement('button');
+  b.className = 'fcard'; b.dataset.k = f.key;
+  b.innerHTML = `<b style="font-family:${f.stack};font-weight:${f.w}">${CARD_TEXT}</b><span>${esc(f.name)}</span>`;
+  b.onclick = () => { fontKey = f.key; syncFont(); render(); };
+  box.appendChild(b);
+}
+FONT_LIST.forEach((f, i) => addFontCard(f, $(i < FONT_VISIBLE ? 'fonts' : 'fontsMore')));
+FONT_LIST.slice(0, FONT_VISIBLE).forEach(f => loadGF(f));
+$('moreFonts').addEventListener('toggle', () => {
+  if ($('moreFonts').open) FONT_LIST.slice(FONT_VISIBLE).forEach(f => loadGF(f));
+});
+function syncFont(){
+  document.querySelectorAll('#fonts .fcard, #fontsMore .fcard').forEach(b => b.classList.toggle('active', b.dataset.k === fontKey));
+  $('titleFontSum').textContent = `标题字体：${curFont().name}`;
+  syncNum();
+}
+// 号码字体卡片：“跟随”卡片的预览要跟着当前标题字体变
+function syncNum(){
+  $('numFontSum').textContent = `号码字体：${curNumFont().name}`;
+  document.querySelectorAll('#numFonts .fcard, #numFontsMore .fcard').forEach(b => {
+    b.classList.toggle('active', b.dataset.nk === $('numFont').value);
+    if (b.dataset.nk === 'follow') b.firstChild.style.fontFamily = curFont().stack;
+  });
+}
+NUM_FONTS.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.className = 'fcard'; b.dataset.nk = f.key;
+  b.innerHTML = `<b style="font-family:${f.stack};font-weight:${f.w};font-size:17px">138 0000</b><span>${esc(f.name)}</span>`;
+  b.onclick = () => { $('numFont').value = f.key; syncNum(); render(); };
+  $(i < NUM_VISIBLE ? 'numFonts' : 'numFontsMore').appendChild(b);
+  if (i < NUM_VISIBLE) loadGF(f, '0123456789');
+});
+$('moreNumFonts').addEventListener('toggle', () => {
+  if ($('moreNumFonts').open) NUM_FONTS.slice(NUM_VISIBLE).forEach(f => loadGF(f, '0123456789'));
+});
+
+function useCustomFont(fam){
+  const f = {key: 'custom', name: fam, fam, fs: fam.toLowerCase().replace(/\s+/g, '-'), custom: true, wts: [400, 700], w: 700, tail: 'sans-serif'};
+  setStack(f);
+  const i = FONT_LIST.findIndex(x => x.key === 'custom');
+  if (i >= 0) { gf.delete(FONT_LIST[i].fam); FONT_LIST.splice(i, 1); }
+  gf.delete(fam);
+  FONT_LIST.push(f);
+  fontKey = 'custom';
+  $('customFont').value = fam;
+}
+
+$('customBtn').onclick = () => {
+  const fam = $('customFont').value.trim();
+  if (!fam) return;
+  useCustomFont(fam);
+  syncFont();
+  render();
+};
+
+// 常用文案
+for (const [t, title, sub] of [
+  ['临时停车', '临时停车•请多关照', '需要挪车，请拨打电话'],
+  ['请勿堵门', '请勿堵门·谢谢配合', '出入不便，请联系车主'],
+  ['车主离开', '车主离开◆马上回来', '请拨打电话联系车主'],
+  ['暂停休息', '暂停休息✿请多包涵', '如挡路，请来电'],
+]) {
+  const b = document.createElement('button');
+  b.textContent = t;
+  b.onclick = () => { $('title').value = title; $('sub').value = sub; render(); };
+  $('chips').appendChild(b);
+}
+
+// 底部提示备选（由长到短）
+for (const t of ['号码仅用于挪车联系', '接到电话立即挪车', '随时可拨打', '谢谢理解', '多谢']) {
+  const b = document.createElement('button');
+  b.textContent = t;
+  b.onclick = () => { $('tip').value = t; render(); };
+  $('tipChips').appendChild(b);
+}
+
+// 二维码下方说明备选（由长到短）
+for (const t of ['扫一扫•联系车主', '扫码联系车主', '扫一扫挪车', '扫码致电', '扫一扫']) {
+  const b = document.createElement('button');
+  b.textContent = t;
+  b.onclick = () => { $('qrLabel').value = t; render(); };
+  $('qrLabelChips').appendChild(b);
+}
+
+// 特殊符号：插入到最近聚焦的文字输入框光标处
+const SYMBOLS = ['·', '•', '・', '—', '～', '→', '←', '★', '☆', '♥', '♡', '✿', '❀', '☎', '✆', '✓', '✔', '※', '◆', '◇', '●', '○', '【', '】', '「', '」', '《', '》'];
+let lastField = $('title');
+['title', 'sub', 'tip', 'l1', 'l2', 'l3', 'qrLabel'].forEach(id => $(id).addEventListener('focus', () => { lastField = $(id); }));
+for (const ch of SYMBOLS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = ch;
+  b.onmousedown = e => e.preventDefault();
+  b.onclick = () => {
+    const el = lastField, a = el.selectionStart ?? el.value.length;
+    el.setRangeText(ch, a, el.selectionEnd ?? a, 'end');
+    el.focus();
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+  };
+  $('syms').appendChild(b);
+}
+
+// 尺寸联动
+const PRESETS = [...$('preset').options].map(o => o.value).filter(v => v !== 'custom');
+function syncSize(){
+  const w = +$('w').value, h = +$('h').value;
+  const key = `${Math.max(w, h)}x${Math.min(w, h)}`;
+  $('preset').value = PRESETS.includes(key) ? key : 'custom';
+}
+$('preset').onchange = () => {
+  if ($('preset').value === 'custom') return;
+  const [a, b] = $('preset').value.split('x').map(Number);
+  const portrait = +$('h').value > +$('w').value;
+  $('w').value = portrait ? b : a; $('h').value = portrait ? a : b;
+  render();
+};
+$('rotate').onclick = () => { [$('w').value, $('h').value] = [$('h').value, $('w').value]; syncSize(); render(); };
+
+$('qrFile').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => { qrImg = fr.result; $('qrOn').checked = true; $('qrMode').value = 'image'; render(); };
+  fr.readAsDataURL(f);
+};
+$('qrClear').onclick = () => { qrImg = ''; $('qrFile').value = ''; $('qrMode').value = 'auto'; render(); };
+
+// 设计存档（暂不考虑版本）
+const SCHEMA = 'move-car-sign';
+function getDesign(){
+  const f = curFont();
+  return {
+    schema: SCHEMA,
+    style: tpl,
+    font: f.custom ? {custom: f.fam} : f.key,
+    numFont: $('numFont').value,
+    size: {w: +$('w').value, h: +$('h').value, r: +$('r').value, holes: $('holes').checked},
+    text: {align: $('align').value, title: $('title').value, sub: $('sub').value, tip: $('tip').value},
+    phones: [1, 2, 3].map(i => ({label: $('l' + i).value, num: $('p' + i).value})),
+    qr: {on: $('qrOn').checked, mode: $('qrMode').value, type: $('qrType').value, ec: $('qrEc').value, text: $('qrText').value, label: $('qrLabel').value, image: qrImg},
+  };
+}
+
+function setDesign(d){
+  if (!d || d.schema !== SCHEMA) throw new Error('不是挪车牌设计文件');
+  if (PAL[d.style]) tpl = d.style;
+  if (d.font && d.font.custom) {
+    if (!(curFont().custom && curFont().fam === String(d.font.custom))) useCustomFont(String(d.font.custom));
+  }
+  else if (FONT_LIST.some(f => f.key === d.font && f.key !== 'custom')) fontKey = d.font;
+  const {size = {}, text = {}, phones = [], qr = {}} = d;
+  $('numFont').value = NUM_FONTS.some(f => f.key === d.numFont) ? d.numFont : 'follow';
+  $('w').value = size.w ?? 200; $('h').value = size.h ?? 100; $('r').value = size.r ?? 6;
+  $('holes').checked = !!size.holes;
+  $('align').value = text.align === 'left' ? 'left' : 'center';
+  $('title').value = text.title ?? ''; $('sub').value = text.sub ?? ''; $('tip').value = String(text.tip ?? '').slice(0, 16);
+  [1, 2, 3].forEach(i => { $('l' + i).value = phones[i - 1]?.label ?? ''; $('p' + i).value = phones[i - 1]?.num ?? ''; });
+  $('qrOn').checked = !!qr.on; $('qrLabel').value = qr.label ?? '';
+  $('qrMode').value = qr.mode === 'image' ? 'image' : 'auto'; $('qrText').value = qr.text ?? '';
+  $('qrType').value = QR_TYPES[qr.type] ? qr.type : 'tel';
+  $('qrEc').value = qr.ec === 'M' ? 'M' : 'H';
+  qrImg = typeof qr.image === 'string' && qr.image.startsWith('data:image/') ? qr.image : '';
+  syncSize(); syncTpl(); syncFont();
+  render();
+}
+
+// 导出时带上当前域名下的 schema 地址，编辑器和 AI 都能据此补全 / 校验
+const schemaUrl = () => new URL('design.schema.json', location.href).href;
+const exportDesign = () => ({...(/^https?:$/.test(location.protocol) ? {$schema: schemaUrl()} : {}), ...getDesign()});
+
+$('saveJson').onclick = () => {
+  savedSnap = histSnap();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(exportDesign(), null, 2)], {type: 'application/json'}));
+  download(url, '挪车牌设计.json');
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('loadJson').onclick = () => $('jsonFile').click();
+$('jsonFile').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try { setDesign(JSON.parse(await file.text())); savedSnap = histSnap(); }
+  catch (err) { alert('导入失败：' + err.message); }
+};
+
+function legacyCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  return ok;
+}
+async function copyWith(b, text){
+  const old = b.textContent;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = legacyCopy(text); }
+  b.textContent = ok ? '已复制' : '复制失败';
+  setTimeout(() => { b.textContent = old; }, 1500);
+}
+$('copyJson').onclick = () => { savedSnap = histSnap(); copyWith($('copyJson'), JSON.stringify(exportDesign())); };
+// 给 AI 的系统提示：只带 schema 地址，让 AI 自己去读，不把 schema 内容贴进去
+const aiPrompt = () => `你是「挪车牌设计器」的设计助手。根据用户的描述，输出一份设计 JSON，用户会把它粘贴到设计器里导入。
+
+JSON Schema 地址（先读取它，严格按其中的字段和取值生成）：
+${schemaUrl()}
+
+要求：
+1. 只输出一个 JSON 代码块，不要附加解释。
+2. 第一个字段写 "$schema"，值是上面的地址；"schema" 字段固定为 "move-car-sign"。
+3. Schema 里的必填字段都要给；style、font、numFont、qr.type 只能取 schema 列出的值。
+4. 用户没给电话号码时用「138 0000 0000」这类占位号码，不要编造真实号码。
+5. 限制：电话最多 3 个，名称（label）最多 8 个字，底部提示（text.tip）最多 16 个字。
+6. 无法访问 schema 地址时，如实告诉用户并停止，不要凭记忆猜字段。`;
+$('copyPrompt').onclick = () => copyWith($('copyPrompt'), aiPrompt());
+$('qrCopy').onclick = () => copyWith($('qrCopy'), $('qrOut').textContent);
+$('pasteJson').onclick = () => {
+  $('jsonBox').hidden = !$('jsonBox').hidden;
+  if (!$('jsonBox').hidden) $('jsonText').focus();
+};
+$('jsonCancel').onclick = () => { $('jsonBox').hidden = true; $('jsonErr').textContent = ''; };
+$('jsonApply').onclick = () => {
+  try {
+    setDesign(JSON.parse($('jsonText').value));
+    savedSnap = histSnap();
+    $('jsonText').value = ''; $('jsonErr').textContent = ''; $('jsonBox').hidden = true;
+  } catch (err) {
+    $('jsonErr').textContent = '导入失败：' + (err instanceof SyntaxError ? '不是有效的 JSON' : err.message);
+  }
+};
+
+// 可选输入框右侧的清空按钮，有内容时才显示
+function syncClear(){ document.querySelectorAll('.clr').forEach(b => { b.hidden = !b._el.value; }); }
+for (const id of ['title', 'sub', 'tip', 'l1', 'l2', 'l3', 'p2', 'p3', 'qrText', 'qrLabel', 'customFont']) {
+  const el = $(id);
+  const wrap = document.createElement('span');
+  wrap.className = 'clr-wrap' + (el.tagName === 'TEXTAREA' ? ' ta' : '');
+  el.parentNode.insertBefore(wrap, el);
+  wrap.appendChild(el);
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'clr'; b.textContent = '×'; b.title = '清空'; b._el = el;
+  b.onclick = () => { el.value = ''; el.focus(); el.dispatchEvent(new Event('input', {bubbles: true})); };
+  wrap.appendChild(b);
+  el.addEventListener('input', syncClear);
+}
+
+// 切换二维码类型时同步该类型的默认说明文字
+$('qrType').addEventListener('input', () => { $('qrLabel').value = QR_TYPES[$('qrType').value].label; });
+
+
+document.querySelectorAll('input,select,textarea').forEach(el => {
+  if (el.type === 'file' || el.id === 'customFont' || el.id === 'jsonText' || el.id === 'draftOn') return;
+  el.addEventListener('input', () => { if (el.id === 'w' || el.id === 'h') syncSize(); render(); });
+});
+
+// 撤销 / 重做：改动后防抖记录一份设计快照；输入框里的 Ctrl/⌘+Z 也走这里，不用浏览器自带的单框撤销
+const HIST_MAX = 100, hist = [], imgPool = [];
+let histAt = -1;
+function histSnap(){
+  const d = getDesign();
+  if (d.qr.image) {
+    let k = imgPool.indexOf(d.qr.image);
+    if (k < 0) k = imgPool.push(d.qr.image) - 1;
+    d.qr.image = '#' + k;
+  }
+  return JSON.stringify(d);
+}
+function syncHist(){
+  $('undo').disabled = histAt <= 0 && !histTimer;
+  $('redo').disabled = histAt >= hist.length - 1;
+}
+function histSchedule(){
+  clearTimeout(histTimer);
+  histTimer = setTimeout(histFlush, 400);
+  syncHist();
+}
+function histFlush(){
+  clearTimeout(histTimer);
+  histTimer = 0;
+  const s = histSnap();
+  if (s !== hist[histAt]) {
+    hist.length = histAt + 1;
+    hist.push(s);
+    if (hist.length > HIST_MAX) hist.shift();
+    histAt = hist.length - 1;
+    saveDraft();
+  }
+  syncHist();
+}
+function histGo(step){
+  histFlush();
+  const j = histAt + step;
+  if (j < 0 || j >= hist.length) return;
+  const d = JSON.parse(hist[j]);
+  if (typeof d.qr.image === 'string' && d.qr.image[0] === '#') d.qr.image = imgPool[+d.qr.image.slice(1)] || '';
+  histAt = j;
+  histBusy = true;
+  try { setDesign(d); } finally { histBusy = false; }
+  syncClear();
+  syncHist();
+  saveDraft();
+}
+const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
+$('undoKey').textContent = MAC ? '⌘Z' : 'Ctrl+Z';
+$('redoKey').textContent = MAC ? '⇧⌘Z' : 'Ctrl+Y';
+$('undo').onclick = () => histGo(-1);
+$('redo').onclick = () => histGo(1);
+document.addEventListener('keydown', e => {
+  if (e.isComposing || e.altKey || !(MAC ? e.metaKey : e.ctrlKey)) return;
+  if (e.target.closest && e.target.closest('[data-native-undo]')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z') { e.preventDefault(); histGo(e.shiftKey ? 1 : -1); }
+  else if (k === 'y' && !MAC) { e.preventDefault(); histGo(1); }
+}, true);
+
+// 最后一次导出 / 复制 / 导入 JSON 时的快照，与当前设计不同就是有未保存的修改
+let savedSnap = '';
+window.addEventListener('beforeunload', e => {
+  if (!$('draftOn').checked && histSnap() !== savedSnap) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// 草稿存在 localStorage；隐私模式或超出容量（大图二维码）时静默放弃
+const DRAFT_KEY = 'move-car-sign:draft', DRAFT_OFF = 'move-car-sign:draft-off';
+function saveDraft(){
+  try {
+    if ($('draftOn').checked) localStorage.setItem(DRAFT_KEY, JSON.stringify(getDesign()));
+    else localStorage.removeItem(DRAFT_KEY);
+  } catch {}
+}
+$('draftOn').onchange = () => {
+  try { $('draftOn').checked ? localStorage.removeItem(DRAFT_OFF) : localStorage.setItem(DRAFT_OFF, '1'); } catch {}
+  saveDraft();
+};
+
+syncTpl();
+syncFont();
+render();
+try {
+  $('draftOn').checked = !localStorage.getItem(DRAFT_OFF);
+  const draft = $('draftOn').checked && localStorage.getItem(DRAFT_KEY);
+  if (draft) setDesign(JSON.parse(draft));
+} catch {}
+histFlush();
+savedSnap = hist[histAt];
+</script>
+</body>
+</html>

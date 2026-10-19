@@ -1,0 +1,24 @@
+{
+  "name": "car-call",
+  "version": "0.0.1",
+  "description": "挪车码设计页面，支持生成挪车卡片与一键呼叫车主，静态 HTML",
+  "unpkg": "index.html",
+  "files": [
+    "index.html",
+    "design.html",
+    "design.schema.json"
+  ],
+  "scripts": {
+    "start": "npx -y http-server -a 127.0.0.1 -p 10395 -c-1"
+  },
+  "keywords": [
+    "挪车码",
+    "parking",
+    "car",
+    "call",
+    "static-html",
+    "design"
+  ],
+  "author": "wuxh <wxh16144@qq.com>",
+  "license": "MIT"
+}

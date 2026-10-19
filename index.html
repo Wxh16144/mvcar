@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<!--
+  挪车拨号落地页：号码全部写在网址里，页面不保存任何数据。
+
+  稳定承诺：下面的 URL 规范（参数名、别名、取值、解析规则）永远不会修改。
+    以后最多只会新增可选参数，已有链接和已经印出去的二维码永远有效，可以放心使用。
+
+  一、URL 格式（标准 query：application/x-www-form-urlencoded，键可重复）
+    https://call.wxhboy.cn/?tel=13800000000,13900000000
+    https://call.wxhboy.cn/?tel=13800000000&tel=13900000000
+    https://call.wxhboy.cn/?tel=%2B8613800000000&name=%E8%BD%A6%E4%B8%BB&msg=%E8%AF%B7%E6%9D%A5%E7%94%B5&theme=blue
+
+    参数表（键名不区分大小写，参数顺序任意，未知参数忽略）
+    参数    别名                          含义        说明
+    ──────  ────────────────────────────  ──────────  ────────────────────────────────
+    tel     phone / mobile / number / t   电话号码    可重复或逗号分隔，最多 5 个
+    name    label / n                     联系人名称  可选，与 tel 按位置对应，每项最多 8 字
+    msg     message / m                   提示语      可选，最多 20 字
+    theme   s                             主题        可选，取值见下表，缺省或无效为 gold
+    name、msg 的值需要 URL 编码；msg 缺省为「需要挪车，请拨打电话」。
+
+    theme 取值表
+    取值      别名         主题
+    ────────  ───────────  ──────────────────────────
+    yellow    y            警示黄黑（跟随系统深色模式）
+    blue      b            宽带蓝
+    red       r            醒目红
+    green     g            清新绿
+    gold      black / k    黑金（默认）
+    mono      m            黑白简约
+    pink      p            樱花粉
+    lavender  purple / v   薰衣草紫
+    rose      o            玫瑰金
+    mint      n            薄荷奶绿
+    midnight  d            午夜蓝
+    emerald   e            墨绿金
+    tea       milktea / t  奶茶
+    sky       c            天空蓝
+    peach     h            蜜桃橘
+    minimal   white / w    极简白
+    chalk     blackboard / campus  校园黑板
+    college   school        学院红
+    business  slate         商务灰
+    carbon    silver        商务黑银
+    office    teal          职场青
+    glow      night / neon  夜光绿
+    guofeng   china         国风朱砂
+    blocks    kids          积木童趣
+    inverse   invert        黑白反色
+
+    号码写法（tel）：按 RFC 3966 (tel: URI)
+    - 可带国际区号 +，作为 URL 参数时写成 %2B；可带 tel: 前缀。
+    - 空格 - . ( ) 会被忽略，; 之后的参数会被忽略；纯数字部分 3-20 位。
+    - 未编码的 + 会被浏览器当成空格，页面会把号码开头的空格还原成 +，但仍建议写成 %2B。
+    名称（name）缺省依次为 优先 / 备用 / 备用 / 备用 / 备用，按号码在列表中的原始位置对应，
+    被丢弃的无效号码也占位；只有 1 个号码且没写名称时不显示名称。
+
+  二、页面行为
+    - 只有 1 个号码：手机上会尝试自动拨号，同时保留可点击的按钮。
+    - 多个号码：列出按钮，由对方选择，不自动跳转。
+    - 无效号码（非数字、过短或过长）和重复号码会被丢弃；全部无效时显示「链接无效」。
+    - 网址没有任何参数时显示首页（用法说明、制作入口、下载本页）。
+    - 「保存此页」把本页下载成单个 .html（带上当前网址参数，离线可用），可放到自己的网站或空间部署；页面不联网、不收集数据。
+    - 号码只通过 tel: 链接和文本节点输出，不拼接 HTML，页面带内容安全策略，避免被构造链接注入。
+
+  三、设计器生成规则（design.html，二维码类型「网页中转」）
+    名称都是设计器默认值（车主 / 备用 / 家属）且主题是 gold 时只生成 地址?tel=号码1,号码2，页面按自己的默认名显示；用户自定义了名称或用其它主题时在后面追加 &name=...&theme=...。
+    设计器风格与 theme 的对应：警示黄黑 yellow，宽带蓝 blue，醒目红/警示红白 red，清新绿 green，黑金/深蓝金/红金 gold，黑白简约 mono，樱花粉 pink，薰衣草紫 lavender，玫瑰金 rose，薄荷奶绿 mint，午夜蓝 midnight，墨绿金 emerald，奶茶 tea，天空蓝 sky，蜜桃橘 peach，极简白 minimal，校园黑板 chalk，学院红 college，商务灰 business，商务黑银 carbon，职场青 office，夜光绿 glow，国风朱砂 guofeng，积木童趣 blocks，黑白反色 inverse。
+-->
+<html lang="zh-CN" data-theme="k">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111418">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="index,follow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>挪车拨号｜扫码一键拨打车主电话</title>
+<meta name="description" content="挪车拨号页：扫码后一键拨打车主电话。号码只写在网址里，页面不联网、不收集任何数据，可下载后自行部署，配合挪车牌二维码使用。">
+<meta name="keywords" content="挪车码,挪车电话,临时停车牌,扫码拨号,一键拨号">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="挪车拨号">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="挪车拨号｜扫码一键拨打车主电话">
+<meta property="og:description" content="号码只写在网址里，页面不联网、不收集任何数据，可下载后自行部署。">
+<meta name="twitter:card" content="summary">
+<!--seo-->
+<link rel="canonical" href="https://call.wxhboy.cn/">
+<meta property="og:url" content="https://call.wxhboy.cn/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"挪车拨号","url":"https://call.wxhboy.cn/","inLanguage":"zh-CN","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"扫码后一键拨打车主电话的网页。号码只写在网址里，页面不联网、不收集、不上传、不保存任何数据。","featureList":["扫码一键拨号","最多 5 个联系人","25 种配色主题","可下载为单个 HTML 自行部署"]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"扫码后能直接打电话吗？","acceptedAnswer":{"@type":"Answer","text":"手机相机扫码会打开本页；只有一个号码时会自动拨号，多个号码时点号码即可拨打。微信里点号码也能拨打。"}},
+{"@type":"Question","name":"号码会被收集或上传吗？","acceptedAnswer":{"@type":"Answer","text":"不会。号码只写在网址里，本页不联网，不收集、不上传、不保存任何数据。"}},
+{"@type":"Question","name":"可以自己部署吗？","acceptedAnswer":{"@type":"Answer","text":"可以。点「下载本页 HTML」，放到自己的网站或空间，继续用 ?tel=号码 的网址格式即可。"}}
+]}
+]}
+</script>
+<!--/seo-->
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--card:#fff;--ink:#111;--muted:#666;--line:#e5e5e5}
+:root[data-theme=y]{--bg:#ffd400;--card:#fff;--ink:#111;--muted:#666;--line:#e5e5e5;--btn:#111;--btn-ink:#ffd400;--s1:#111;--s2:#ffd400}
+@media (prefers-color-scheme:dark){
+  :root[data-theme=y]{--bg:#161616;--card:#232325;--ink:#f3f3f3;--muted:#a1a1a6;--line:#3a3a3c;--btn:#ffd400;--btn-ink:#111}
+}
+:root[data-theme=b]{--bg:#1b3fae;--btn:#1b3fae;--btn-ink:#fff;--s1:#ffd400;--s2:#12308a}
+:root[data-theme=r]{--bg:#d7261e;--btn:#d7261e;--btn-ink:#fff;--s1:#ffd400;--s2:#d7261e}
+:root[data-theme=g]{--bg:#14804a;--btn:#14804a;--btn-ink:#fff;--s1:#bfe8d1;--s2:#14804a}
+:root[data-theme=k]{--bg:#111418;--card:#1b1f24;--ink:#f3e3b3;--muted:#b9a56b;--line:#3a3320;--btn:#d4a843;--btn-ink:#111418;--s1:#d4a843;--s2:#111418}
+:root[data-theme=m]{--bg:#e9e9eb;--btn:#111;--btn-ink:#fff;--s1:#111;--s2:#fff}
+:root[data-theme=p]{--bg:#e8447f;--btn:#e8447f;--btn-ink:#fff;--s1:#ffd1e0;--s2:#e8447f}
+:root[data-theme=v]{--bg:#8b5cf6;--btn:#7c4dea;--btn-ink:#fff;--s1:#e5dbff;--s2:#8b5cf6}
+:root[data-theme=o]{--bg:#f3d9d0;--card:#fff8f5;--ink:#5a2f36;--muted:#9a6a70;--line:#ecd0c8;--btn:#a85a66;--btn-ink:#fff;--s1:#a85a66;--s2:#f3d9d0}
+:root[data-theme=n]{--bg:#34c79a;--btn:#0f8a69;--btn-ink:#fff;--s1:#d3f5e8;--s2:#34c79a}
+:root[data-theme=d]{--bg:#0b1220;--card:#14213d;--ink:#e8eefc;--muted:#a9b8d8;--line:#2a3a63;--btn:#e8eefc;--btn-ink:#14213d;--s1:#7f93c4;--s2:#14213d}
+:root[data-theme=e]{--bg:#0f3d2e;--card:#14503c;--ink:#f3e3b3;--muted:#c9b97f;--line:#27624c;--btn:#d4a843;--btn-ink:#0f3d2e;--s1:#d4a843;--s2:#0f3d2e}
+:root[data-theme=t]{--bg:#f1e4d3;--card:#fffaf3;--ink:#4a3626;--muted:#8a6f58;--line:#e6d3bd;--btn:#8a6445;--btn-ink:#fff;--s1:#b08968;--s2:#f1e4d3}
+:root[data-theme=c]{--bg:#3b9ae8;--btn:#1f78c8;--btn-ink:#fff;--s1:#d6ebff;--s2:#3b9ae8}
+:root[data-theme=h]{--bg:#ff8a5b;--btn:#d9531e;--btn-ink:#fff;--s1:#ffe3d4;--s2:#ff8a5b}
+:root[data-theme=w]{--bg:#f4f5f7;--btn:#111;--btn-ink:#fff;--s1:#111;--s2:#f4f5f7}
+:root[data-theme=chalk]{--bg:#1f3d36;--card:#2a4d44;--ink:#f5f5ef;--muted:#b7cfc4;--line:#3f6a5d;--btn:#f5e6a8;--btn-ink:#1f3d36;--s1:#c89b5a;--s2:#1f3d36}
+:root[data-theme=college]{--bg:#7a1f2b;--card:#fbf6ea;--ink:#3a1a1f;--muted:#8a5a60;--line:#ead9c4;--btn:#7a1f2b;--btn-ink:#fbf6ea;--s1:#b8923a;--s2:#7a1f2b}
+:root[data-theme=business]{--bg:#3d4654;--btn:#3d4654;--btn-ink:#fff;--ink:#1f2630;--muted:#6b7685;--line:#e1e5ea;--s1:#9aa5b4;--s2:#3d4654}
+:root[data-theme=carbon]{--bg:#15171a;--card:#1e2125;--ink:#f3f4f6;--muted:#9ca3af;--line:#3a3f46;--btn:#e5e7eb;--btn-ink:#15171a;--s1:#9ca3af;--s2:#15171a}
+:root[data-theme=office]{--bg:#0f5f66;--btn:#0f5f66;--btn-ink:#fff;--ink:#0b3f44;--muted:#5f8a8e;--line:#d4e6e7;--s1:#8fd0d4;--s2:#0f5f66}
+:root[data-theme=glow]{--bg:#0d1117;--card:#141b24;--ink:#d8ffe9;--muted:#7fbf9f;--line:#24412f;--btn:#7cffb2;--btn-ink:#0d1117;--s1:#7cffb2;--s2:#0d1117}
+:root[data-theme=guofeng]{--bg:#b3261e;--card:#f8efdc;--ink:#3b2a1a;--muted:#86694a;--line:#e6d3b0;--btn:#b3261e;--btn-ink:#f8efdc;--s1:#3b2a1a;--s2:#b3261e}
+:root[data-theme=blocks]{--bg:#ffd23f;--btn:#d62839;--btn-ink:#fff;--ink:#1d3557;--muted:#5b7090;--line:#e6ebf2;--s1:#1d3557;--s2:#ffd23f}
+:root[data-theme=inverse]{--bg:#111;--card:#1b1b1b;--ink:#fff;--muted:#aaa;--line:#3a3a3a;--btn:#fff;--btn-ink:#111;--s1:#fff;--s2:#111}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  padding:16px;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+@supports (min-height:100dvh){body{min-height:100dvh}}
+.card{width:100%;max-width:480px;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.stripe{height:12px;background:repeating-linear-gradient(45deg,var(--s1) 0,var(--s1) 10px,var(--s2) 10px,var(--s2) 20px)}
+.head{padding:18px 20px 4px;text-align:center}
+.head h1{margin:0;font-size:clamp(24px,8vw,30px);line-height:1.25;letter-spacing:2px}
+.head p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.list{padding:10px 14px 2px}
+.row{display:flex;gap:8px;margin-bottom:10px}
+.call{display:block;flex:1;min-width:0;padding:12px 12px 10px;border-radius:16px;text-align:center;
+  background:var(--btn);color:var(--btn-ink);text-decoration:none;touch-action:manipulation}
+.call:active{opacity:.85;transform:scale(.99)}
+.call.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--btn)}
+.call.alt .who{background:var(--btn);color:var(--btn-ink)}
+.call.alt .num{margin:6px 0 2px;font-size:clamp(20px,7vw,26px)}
+.call.alt .act{opacity:.85}
+.n2 .call{padding:16px 12px 14px}
+.n2 .call.alt{padding:18px 12px 16px}
+.n1 .call{padding:22px 16px 16px}
+.n1 .call .num{margin:14px 0 20px;font-size:clamp(34px,12.5vw,56px);letter-spacing:0}
+.n1 .call .act{display:flex;justify-content:center;width:100%;padding:16px 0;border-radius:14px;background:var(--btn-ink);color:var(--btn);font-size:22px;font-weight:800;letter-spacing:3px;opacity:1}
+.n1 .call .act svg{width:26px;height:26px;margin-right:10px}
+.n3 .call.alt{display:flex;align-items:center;gap:12px;padding:15px 14px;text-align:left}
+.n3 .call.alt .who{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n3 .call.alt .num{flex:1;min-width:0;margin:0;text-align:center;font-size:clamp(19px,6vw,23px)}
+.n3 .call.alt .act{flex:none;font-size:0}
+.n3 .call.alt .act svg{margin:0;width:22px;height:22px}
+.call .who{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--btn-ink);color:var(--btn)}
+.call .num{display:block;margin:8px 0 4px;font-size:clamp(22px,8vw,32px);line-height:1.25;font-weight:800;letter-spacing:.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.call .num .nt{display:inline-block;white-space:nowrap}
+.call .act{display:inline-flex;align-items:center;font-size:14px;font-weight:600;opacity:.9}
+.call .act svg{width:18px;height:18px;margin-right:6px;fill:currentColor}
+.copy{flex:0 0 52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border:1px solid var(--line);border-radius:16px;background:transparent;color:var(--muted);font:inherit;font-size:11px;cursor:pointer;touch-action:manipulation}
+.copy svg{width:18px;height:18px;fill:currentColor}
+@media (hover:none){.copy{display:none}}
+.copy:active{opacity:.7}
+.invalid{padding:36px 20px 40px;text-align:center}
+.invalid h1{margin:0;font-size:24px}
+.invalid p{margin:10px 0 0;color:var(--muted)}
+.foot{padding:0 16px 12px;text-align:center;font-size:11px;line-height:1.6;color:var(--muted);opacity:.75}
+.foot a,.foot button{display:inline;margin:0;padding:2px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;touch-action:manipulation}
+.home{padding:22px 20px 18px}
+.home .head{padding:0 0 8px}
+.notes{margin:8px 0 16px;padding-left:20px;font-size:14px;color:var(--muted)}
+.notes li{margin:6px 0}
+.notes code{padding:1px 5px;border-radius:5px;background:var(--line);color:var(--ink);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.acts{display:flex;gap:10px}
+.btn{flex:1;padding:11px 8px;border:1px solid var(--btn);border-radius:12px;background:var(--btn);color:var(--btn-ink);font:inherit;font-size:15px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:active{opacity:.8}
+.faq{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.faq h2{margin:0 0 6px;font-size:14px;color:var(--ink)}
+.faq details{margin:4px 0}
+.faq summary{cursor:pointer;color:var(--ink)}
+.faq p{margin:4px 0 6px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="stripe"></div>
+
+  <!-- 呼叫页：URL 里带有效号码时显示 -->
+  <main id="call" hidden>
+    <div class="head"><h1>临时停车</h1><p id="msg">需要挪车，请拨打电话</p></div>
+    <div class="list" id="list"></div>
+  </main>
+
+  <main id="invalid" class="invalid" hidden>
+    <h1>链接无效</h1>
+    <p>没有找到可拨打的号码，请重新扫描标牌上的二维码。</p>
+  </main>
+
+  <!-- 首页：网址没有任何参数时显示 -->
+  <main id="home" class="home" hidden>
+    <div class="head"><h1>挪车拨号</h1><p>扫码后一键拨打车主电话</p></div>
+    <ul class="notes">
+      <li>号码只写在网址里：<code>?tel=13800000000,13900000000</code></li>
+      <li>本页不联网，不收集、不上传、不保存任何数据。</li>
+      <li>可以下载本页 HTML，放到自己的网站或空间部署，网址格式不变。</li>
+    </ul>
+    <div class="acts">
+      <a class="btn" href="design.html">制作挪车牌</a>
+      <button type="button" class="btn ghost" data-save>下载本页 HTML</button>
+    </div>
+    <section class="faq">
+      <h2>常见问题</h2>
+      <details><summary>扫码后能直接打电话吗？</summary><p>手机相机扫码会打开本页；只有一个号码时会自动拨号，多个号码时点号码即可拨打。微信里点号码也能拨打。</p></details>
+      <details><summary>号码会被收集或上传吗？</summary><p>不会。号码只写在网址里，本页不联网，不收集、不上传、不保存任何数据。</p></details>
+      <details><summary>可以自己部署吗？</summary><p>可以。点「下载本页 HTML」，放到自己的网站或空间，继续用 ?tel=号码 的网址格式即可。</p></details>
+    </section>
+  </main>
+
+  <div class="foot" id="foot">
+    本页不收集数据 · <button type="button" data-save>保存此页</button>自行部署 · <a href="design.html">制作同款</a>
+  </div>
+  <div class="stripe"></div>
+</div>
+
+<noscript><p style="text-align:center;padding:16px">需要开启 JavaScript 才能显示号码。</p></noscript>
+
+<script>
+(function () {
+  // 保存快照时写入当前网址参数，离线打开时使用；有真实参数时以真实参数为准
+  var BAKED = "";
+  var DEF = ['优先', '备用', '备用', '备用', '备用'];
+  var NUM = /^\+?\d{3,20}$/;
+  var MAX = 5;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function dec(s, plusIsSpace) {
+    if (plusIsSpace) s = s.replace(/\+/g, ' ');
+    try { return decodeURIComponent(s); } catch (e) { return s; }
+  }
+
+  // 标准 query（表单编码，键可重复）；键名有常见别名，见文件开头注释
+  var KEYS = {tel: 't', phone: 't', mobile: 't', number: 't', t: 't', name: 'n', label: 'n', n: 'n', msg: 'm', message: 'm', m: 'm', theme: 's', s: 's'};
+  var THEMES = {yellow: 'y', y: 'y', blue: 'b', b: 'b', red: 'r', r: 'r', green: 'g', g: 'g', gold: 'k', black: 'k', k: 'k', mono: 'm', m: 'm',
+    pink: 'p', p: 'p', lavender: 'v', purple: 'v', v: 'v', rose: 'o', o: 'o', mint: 'n', n: 'n',
+    midnight: 'd', d: 'd', emerald: 'e', e: 'e', tea: 't', milktea: 't', t: 't', sky: 'c', c: 'c', peach: 'h', h: 'h', minimal: 'w', white: 'w', w: 'w',
+    chalk: 'chalk', blackboard: 'chalk', campus: 'chalk', college: 'college', school: 'college', business: 'business', slate: 'business',
+    carbon: 'carbon', silver: 'carbon', office: 'office', teal: 'office', glow: 'glow', night: 'glow', neon: 'glow',
+    guofeng: 'guofeng', china: 'guofeng', blocks: 'blocks', kids: 'blocks', inverse: 'inverse', invert: 'inverse'};
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  function parse(search) {
+    var out = {nums: [], msg: '', theme: 'k'};
+    var q = search.replace(/^\?/, '');
+    if (!q) return out;
+    var tel = [], names = [], msg = '', theme = '';
+    var parts = q.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i], p = kv.indexOf('=');
+      if (p < 0) continue;
+      var k = dec(kv.slice(0, p), true).toLowerCase(), v = dec(kv.slice(p + 1), true);
+      if (!has(KEYS, k)) continue;
+      k = KEYS[k];
+      if (k === 't') tel = tel.concat(v.split(','));
+      else if (k === 'n') names = names.concat(v.split(','));
+      else if (k === 'm') { if (!msg) msg = v; }
+      else if (!theme) theme = v;
+    }
+    if (has(THEMES, theme.toLowerCase())) out.theme = THEMES[theme.toLowerCase()];
+    var seen = {};
+    for (var j = 0; j < tel.length && out.nums.length < MAX; j++) {
+      var raw = tel[j].replace(/^tel:/i, '');
+      if (/^ \d/.test(raw)) raw = '+' + raw.slice(1);
+      var num = raw.replace(/^\s+/, '').split(';')[0].replace(/[\s\-.()]/g, '');
+      if (!NUM.test(num) || seen[num]) continue;
+      seen[num] = 1;
+      var named = (names[j] || '').replace(/^\s+|\s+$/g, '').slice(0, 8);
+      out.nums.push({num: num, label: named || DEF[j], auto: !named});
+    }
+    out.msg = msg.replace(/^\s+|\s+$/g, '').slice(0, 20);
+    return out;
+  }
+
+  function fmt(num) {
+    return /^1\d{10}$/.test(num) ? num.slice(0, 3) + ' ' + num.slice(3, 7) + ' ' + num.slice(7) : num;
+  }
+
+  function copyText(text, btn) {
+    var lb = btn.querySelector('.lbl') || btn;
+    var old = lb.textContent;
+    function done(ok) {
+      lb.textContent = ok ? '已复制' : '失败';
+      setTimeout(function () { lb.textContent = old; }, 1500);
+    }
+    function legacy() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, legacy);
+    } else legacy();
+  }
+
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
+  var COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+
+  function showCall(data) {
+    $('call').hidden = false;
+    if (data.msg) $('msg').textContent = data.msg;
+    var list = $('list');
+    list.className = 'list n' + Math.min(data.nums.length, 3);
+    data.nums.forEach(function (item, idx) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      var a = document.createElement('a');
+      a.className = idx ? 'call alt' : 'call';
+      a.href = 'tel:' + item.num;
+      var who = document.createElement('span');
+      who.className = 'who';
+      who.textContent = item.label;
+      var num = document.createElement('span');
+      num.className = 'num';
+      var nt = document.createElement('span');
+      nt.className = 'nt';
+      nt.textContent = fmt(item.num);
+      num.appendChild(nt);
+      var act = document.createElement('span');
+      act.className = 'act';
+      act.innerHTML = ICON + (data.nums.length === 1 ? '立即拨打' : '点击拨打');
+      if (!(item.auto && data.nums.length === 1)) a.appendChild(who);
+      a.appendChild(num);
+      a.appendChild(act);
+      var cp = document.createElement('button');
+      cp.type = 'button';
+      cp.className = 'copy';
+      cp.setAttribute('aria-label', '复制号码');
+      cp.innerHTML = COPY_ICON + '<span class="lbl">复制</span>';
+      cp.onclick = function () { copyText(item.num, cp); };
+      row.appendChild(a);
+      row.appendChild(cp);
+      list.appendChild(row);
+    });
+    // 只有一个号码且是手机时才自动拨号，多个号码交给用户选
+    if (data.nums.length === 1 && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')) {
+      setTimeout(function () { location.href = 'tel:' + data.nums[0].num; }, 500);
+    }
+  }
+
+  // 脚本执行时 DOM 还是原始模板，此时序列化即可得到干净的源码
+  var SRC = '';
+  for (var ci = 0; ci < document.childNodes.length; ci++) {
+    var cn = document.childNodes[ci];
+    if (cn.nodeType === 10) SRC += '<!DOCTYPE html>\n';
+    else if (cn.nodeType === 8) SRC += '<!--' + cn.data + '-->\n';
+    else if (cn.nodeType === 1) SRC += cn.outerHTML + '\n';
+  }
+
+  var query = location.search || BAKED;
+  var data = parse(query);
+
+  function saveHtml(btn) {
+    var old = btn.textContent;
+    function tip(t) {
+      btn.textContent = t;
+      setTimeout(function () { btn.textContent = old; }, 2500);
+    }
+    if (/MicroMessenger/i.test(navigator.userAgent || '')) { tip('微信内无法下载，请用浏览器打开'); return; }
+    var baked = JSON.stringify(query).replace(/</g, '\\u003c');
+    var html = SRC.replace(/^(\s*var BAKED = ).*$/m, function (_, head) { return head + baked + ';'; });
+    // 站点级的 canonical / JSON-LD 写的是我们自己的域名，快照不带走
+    html = html.replace(new RegExp('<!' + '--seo-->[\\s\\S]*?<!' + '--/seo-->\\n?'), '');
+    try {
+      var url = URL.createObjectURL(new Blob([html], {type: 'text/html;charset=utf-8'}));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'move-car-call.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) { tip('下载失败'); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-save]'), function (b) {
+    b.onclick = function () { saveHtml(b); };
+  });
+
+  // iOS Safari 忽略 user-scalable=no，需要额外拦截双指缩放和双击放大
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); });
+  });
+  var lastTouch = 0;
+  document.addEventListener('touchend', function (e) {
+    var now = Date.now();
+    if (now - lastTouch < 350) e.preventDefault();
+    lastTouch = now;
+  }, false);
+  document.documentElement.setAttribute('data-theme', data.theme);
+  try {
+    document.querySelector('meta[name=theme-color]').setAttribute('content', getComputedStyle(document.body).backgroundColor);
+  } catch (e) {}
+  // 号码不换行且完整显示：量出实际文字宽度，放不下就按比例缩小字号
+  function fitNums() {
+    var els = document.querySelectorAll('.call .num');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], t = el.firstChild;
+      el.style.fontSize = '';
+      var fs = parseFloat(getComputedStyle(el).fontSize), w = t.offsetWidth, avail = el.clientWidth;
+      if (avail > 0 && w > avail) el.style.fontSize = Math.max(10, Math.floor(fs * avail / w) - 1) + 'px';
+    }
+  }
+  var hasQuery = !!query.replace(/^\?/, '');
+  // 只有首页允许收录，带号码的链接不收录
+  if (hasQuery) {
+    document.title = '挪车联系 · 一键拨号';
+    document.querySelector('meta[name=robots]').setAttribute('content', 'noindex,nofollow');
+  }
+  if (data.nums.length) {
+    showCall(data);
+    fitNums();
+    window.addEventListener('resize', fitNums);
+    window.addEventListener('load', fitNums);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNums);
+  }
+  else if (!query.replace(/^\?/, '')) { $('home').hidden = false; $('foot').hidden = true; }
+  else $('invalid').hidden = false;
+})();
+</script>
+</body>
+</html>
