@@ -1,5 +1,5 @@
 {
-  "name": "car-call",
+  "name": "mvcar",
   "version": "0.0.1",
   "description": "挪车码设计页面，支持生成挪车卡片与一键呼叫车主，静态 HTML",
   "unpkg": "index.html",

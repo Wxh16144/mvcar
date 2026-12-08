@@ -719,7 +719,7 @@ const QR_TYPES = {
 };
 const digitsOf = num => num.replace(/[^\d+]/g, '');
 // unpkg 的目录地址会跳到文件浏览页，改用包名短链（入口见 package.json 的 unpkg 字段）
-const CALL_BASE = location.hostname === 'unpkg.com' ? 'https://unpkg.com/car-call' : new URL('./', location.href).href;
+const CALL_BASE = location.hostname === 'unpkg.com' ? 'https://unpkg.com/mvcar' : new URL('./', location.href).href;
 // 设计器风格 -> 中转页 (index.html) 的 theme 参数
 const CALL_THEME = {warn: 'yellow', blue: 'blue', red: 'red', caution: 'red', green: 'green', gold: 'gold', navy: 'gold', redgold: 'gold', mono: 'mono', pink: 'pink', lavender: 'lavender', rosegold: 'rose', mint: 'mint', midnight: 'midnight', emerald: 'emerald', milktea: 'tea', sky: 'sky', peach: 'peach', minimal: 'minimal',
   chalk: 'chalk', college: 'college', business: 'business', carbon: 'carbon', office: 'office', glow: 'glow', guofeng: 'guofeng', blocks: 'blocks', inverse: 'inverse'};
